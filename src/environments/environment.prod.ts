@@ -1,11 +1,11 @@
 export const environment = {
   production: true,
   firebase: {
-    apiKey: 'TVUJ_API_KEY',
-    authDomain: 'TVUJ_PROJEKT.firebaseapp.com',
-    projectId: 'TVUJ_PROJECT_ID',
-    storageBucket: 'TVUJ_PROJEKT.firebasestorage.app',
-    messagingSenderId: 'TVE_SENDER_ID',
-    appId: 'TVE_APP_ID',
+    apiKey: "AIzaSyBZ7pvM2YKhs70JTnk223XhPPmhPeHHXPw",
+    authDomain: "freshtrack-d12ff.firebaseapp.com",
+    projectId: "freshtrack-d12ff",
+    storageBucket: "freshtrack-d12ff.firebasestorage.app",
+    messagingSenderId: "677045518159",
+    appId: "1:677045518159:web:512c2e57576c1976620f3a"
   },
 };

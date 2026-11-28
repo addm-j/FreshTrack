@@ -12,16 +12,39 @@ $RECYCLE.BIN/
 *.log
 log.txt
 
-
 /.sourcemaps
 /.versions
 /coverage
 
-# Ionic
+# Firebase & Auth Secrets
+src/app/firebase.config.ts
+.env
+.env.*
+!.env.example
+google-services.json
+GoogleService-Info.plist
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+/.firebase
+/firebase-export-*
+*serviceAccountKey*.json
+*firebase-adminsdk*.json
+
+# Android / iOS Signing Keys
+*.pem
+*.key
+*.keystore
+*.jks
+
+# Ionic & Capacitor
 /.ionic
 /www
 /platforms
 /plugins
+/android
+/ios
+capacitor.config.json
 
 # Compiled output
 /dist
@@ -31,8 +54,9 @@ log.txt
 
 # Node
 /node_modules
-npm-debug.log
-yarn-error.log
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 
 # IDEs and editors
 .idea/
@@ -52,7 +76,6 @@ yarn-error.log
 !.vscode/extensions.json
 .history/*
 
-
 # Miscellaneous
 /.angular
 /.angular/cache
@@ -60,7 +83,6 @@ yarn-error.log
 /.nx
 /.nx/cache
 /connect.lock
-/coverage
 /libpeerconnection.log
 testem.log
 /typings

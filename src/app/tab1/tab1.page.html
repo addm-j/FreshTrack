@@ -13,9 +13,49 @@
 <ion-content [fullscreen]="true">
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">Tab 1</ion-title>
+      <ion-title size="large">Moje lednice</ion-title>
     </ion-toolbar>
   </ion-header>
 
-  <app-explore-container name="Tab 1 page"></app-explore-container>
+  <div class="cards-container">
+    @for (item of fridgeService.items(); track item.id) {
+      <div class="fridge-card" [class]="getStatusClass(item.expirationDate)">
+        <div class="image-wrapper">
+          <img [src]="item.imageUrl" [alt]="item.name">
+        </div>
+
+        <div class="card-content">
+          <div class="card-header">
+            <h2 class="title">{{ item.name }}</h2>
+            <span class="badge">{{ item.location }} • {{ item.amount }}</span>
+          </div>
+
+          <div class="dates">
+            <span class="date-row">
+              <ion-icon name="calendar-outline"></ion-icon>
+              Spotřeba: <strong>{{ item.expirationDate | date:'dd. MM. yyyy' }}</strong>
+            </span>
+            @if (item.openedDate) {
+              <span class="date-row opened">
+                <ion-icon name="lock-open-outline"></ion-icon>
+                Otevřeno: {{ item.openedDate | date:'dd. MM. yyyy' }}
+              </span>
+            }
+          </div>
+
+          <div class="action-btns">
+            <ion-button fill="solid" size="small" color="primary" title="Označit jako otevřené" (click)="openItem(item)">
+              <ion-icon slot="icon-only" name="pizza-outline"></ion-icon>
+            </ion-button>
+            <ion-button fill="solid" size="small" color="success" title="Přidat na nákupní seznam" (click)="addToCart(item)">
+              <ion-icon slot="icon-only" name="cart-outline"></ion-icon>
+            </ion-button>
+            <ion-button fill="solid" size="small" color="danger" title="Vyhodit / smazat" (click)="removeItem(item)">
+              <ion-icon slot="icon-only" name="trash-bin-outline"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
 </ion-content>
