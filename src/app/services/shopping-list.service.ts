@@ -15,7 +15,6 @@ import { db } from '../firebase.config';
 export interface ShoppingItem {
   id?: string;
   name: string;
-  amount: string;
   imageUrl?: string;
   ean?: string;
   checked: boolean;
@@ -37,7 +36,6 @@ export class ShoppingListService {
         return {
           id: d.id,
           name: raw['name'],
-          amount: raw['amount'] || '',
           imageUrl: raw['imageUrl'] || '',
           ean: raw['ean'] || '',
           checked: !!raw['checked'],
@@ -49,12 +47,11 @@ export class ShoppingListService {
 
   async addItem(
     userId: string,
-    item: { name: string; amount: string; imageUrl?: string; ean?: string }
+    item: { name: string; imageUrl?: string; ean?: string }
   ) {
     const listRef = collection(db, `users/${userId}/shoppingList`);
     await addDoc(listRef, {
       name: item.name,
-      amount: item.amount,
       imageUrl: item.imageUrl || '',
       ean: item.ean || '',
       checked: false,

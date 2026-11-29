@@ -17,7 +17,6 @@ export interface FridgeItem {
   name: string;
   imageUrl: string;
   location: string;
-  amount: string;
   expirationDate: Date;
   openedDate?: Date | null;
   ean?: string;
@@ -42,7 +41,6 @@ export class FridgeService {
           name: raw['name'],
           imageUrl: raw['imageUrl'] || 'assets/placeholder.png',
           location: raw['location'],
-          amount: raw['amount'],
           expirationDate: (raw['expirationDate'] as Timestamp).toDate(),
           openedDate: raw['openedDate']
             ? (raw['openedDate'] as Timestamp).toDate()
@@ -65,7 +63,6 @@ export class FridgeService {
     const listRef = collection(db, `users/${userId}/shoppingList`);
     await addDoc(listRef, {
       name: item.name,
-      amount: item.amount,
       imageUrl: item.imageUrl,
       ean: item.ean || '',
       checked: false,

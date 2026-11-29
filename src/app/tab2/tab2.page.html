@@ -1,15 +1,88 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title> Tab 2 </ion-title>
+    <ion-title>Přidat položku</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content [fullscreen]="true" class="ion-padding">
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">Tab 2</ion-title>
+      <ion-title size="large">Přidat položku</ion-title>
     </ion-toolbar>
   </ion-header>
 
-  <app-explore-container name="Tab 2 page"></app-explore-container>
+  <!-- Tlačítko pro skenování čárového kódu -->
+  <ion-button expand="block" size="large" color="primary" (click)="scanBarcode()">
+    <ion-icon slot="start" name="barcode-outline"></ion-icon>
+    Naskenovat čárový kód
+  </ion-button>
+
+  <!-- Náhled obrázku produktu (pokud se načte z OpenFoodFacts) -->
+  @if (imageUrl) {
+    <div class="ion-text-center ion-margin-top">
+      <img [src]="imageUrl" [alt]="name" style="max-height: 150px; border-radius: 12px;" />
+    </div>
+  }
+
+  <!-- Formulář pro vyplnění / úpravu produktu -->
+  <ion-list class="ion-margin-top">
+    <ion-item>
+      <ion-input
+        label="Název produktu *"
+        labelPlacement="stacked"
+        placeholder="Např. Polotučné mléko"
+        [(ngModel)]="name">
+      </ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-select
+        label="Umístění"
+        labelPlacement="stacked"
+        [(ngModel)]="location">
+        <ion-select-option value="Lednice">Lednice</ion-select-option>
+        <ion-select-option value="Mrazák">Mrazák</ion-select-option>
+        <ion-select-option value="Spíž">Spíž</ion-select-option>
+      </ion-select>
+    </ion-item>
+
+   
+    <ion-item>
+      <ion-input
+        label="Datum spotřeby *"
+        labelPlacement="stacked"
+        type="date"
+        [(ngModel)]="expirationDate">
+      </ion-input>
+    </ion-item>
+
+  <ion-item>
+      <ion-input
+        label="EAN kód"
+        labelPlacement="stacked"
+        placeholder="Naskenuj nebo opiš ručně"
+        [(ngModel)]="ean"
+        (keyup.enter)="onBarcodeScanned(ean)">
+      </ion-input>
+      <ion-button
+        slot="end"
+        fill="clear"
+        [disabled]="!ean"
+        (click)="onBarcodeScanned(ean)"
+        title="Vyhledat produkt podle EAN">
+        <ion-icon slot="icon-only" name="search-outline"></ion-icon>
+      </ion-button>
+    </ion-item>
+  </ion-list> 
+
+  <!-- Tlačítko pro uložení do lednice -->
+  <ion-button
+    expand="block"
+    color="success"
+    class="ion-margin-top"
+    [disabled]="!name || !expirationDate"
+    (click)="saveItem()">
+    <ion-icon slot="start" name="save-outline"></ion-icon>
+    Uložit do lednice
+  </ion-button>
 </ion-content>

@@ -16,6 +16,7 @@ import {
   IonThumbnail,
 } from '@ionic/angular';
 import { Router } from '@angular/router';
+
 import { signOut, onAuthStateChanged } from 'firebase/auth';
 import { Unsubscribe } from 'firebase/firestore';
 import { addIcons } from 'ionicons';
@@ -56,12 +57,15 @@ import {
 export class Tab3Page implements OnInit, OnDestroy {
   shoppingListService = inject(ShoppingListService);
   private router = inject(Router);
+ 
+
+
+
   private unsubscribeList?: Unsubscribe;
   private unsubscribeAuth?: Unsubscribe;
   userId = '';
 
   newItemName = '';
-  newItemAmount = '';
 
   constructor() {
     addIcons({
@@ -89,10 +93,8 @@ export class Tab3Page implements OnInit, OnDestroy {
 
     await this.shoppingListService.addItem(this.userId, {
       name,
-      amount: this.newItemAmount.trim(),
     });
     this.newItemName = '';
-    this.newItemAmount = '';
   }
 
   async toggleChecked(item: ShoppingItem) {
