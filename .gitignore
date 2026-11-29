@@ -17,7 +17,8 @@ log.txt
 /coverage
 
 # Firebase & Auth Secrets
-src/app/firebase.config.ts
+src/environments/environment.ts
+src/environments/environment.prod.ts
 .env
 .env.*
 !.env.example
