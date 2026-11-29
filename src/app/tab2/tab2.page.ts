@@ -19,7 +19,7 @@ import { BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
 import { collection, addDoc, Timestamp } from 'firebase/firestore';
 import { addIcons } from 'ionicons';
 import { barcodeOutline, saveOutline,searchOutline } from 'ionicons/icons';
-import { auth, db } from '../firebase.config';
+import { auth, db } from '../firebase.client';
 import { OpenFoodService } from '../services/open-food.service';
 
 @Component({

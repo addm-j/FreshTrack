@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import type { CanActivateFn} from '@angular/router';
 import { Router } from '@angular/router';
 
-import { firebaseAuth } from '../firebase.client';
+import { auth } from '../firebase.client';
 import { FirebaseAuthService } from '../services/firebase-auth.service';
 
 export const authGuard: CanActivateFn = async () => {
@@ -10,7 +10,7 @@ export const authGuard: CanActivateFn = async () => {
   const router = inject(Router);
 
   await authService.waitForAuthInit();
-  return firebaseAuth.currentUser ? true : router.createUrlTree(['/login']);
+  return auth.currentUser ? true : router.createUrlTree(['/login']);
 };
 
 export const guestOnlyGuard: CanActivateFn = async () => {
@@ -18,5 +18,5 @@ export const guestOnlyGuard: CanActivateFn = async () => {
   const router = inject(Router);
 
   await authService.waitForAuthInit();
-  return firebaseAuth.currentUser ? router.createUrlTree(['/tabs/tab1']) : true;
+  return auth.currentUser ? router.createUrlTree(['/tabs/tab1']) : true;
 };

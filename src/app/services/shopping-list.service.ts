@@ -10,7 +10,7 @@ import {
   addDoc,
   Timestamp,
 } from 'firebase/firestore';
-import { db } from '../firebase.config';
+import { db } from '../firebase.client';
 
 export interface ShoppingItem {
   id?: string;

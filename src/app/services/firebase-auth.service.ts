@@ -9,7 +9,7 @@ import {
   signOut,
 } from 'firebase/auth';
 
-import { firebaseAuth } from '../firebase.client';
+import { auth } from '../firebase.client';
 
 @Injectable({
   providedIn: 'root',
@@ -21,7 +21,7 @@ export class FirebaseAuthService {
   constructor() {
     this.authInitialized = new Promise((resolve) => {
       let isFirstEmission = true;
-      onAuthStateChanged(firebaseAuth, (user) => {
+      onAuthStateChanged(auth, (user) => {
         this.currentUser.set(user);
         if (isFirstEmission) {
           isFirstEmission = false;
@@ -55,25 +55,25 @@ export class FirebaseAuthService {
 
   async login(email: string, password: string): Promise<User> {
     const credential = await this.withTimeout(
-      signInWithEmailAndPassword(firebaseAuth, email.trim(), password)
+      signInWithEmailAndPassword(auth, email.trim(), password)
     );
     return credential.user;
   }
 
   async register(email: string, password: string): Promise<User> {
     const credential = await this.withTimeout(
-      createUserWithEmailAndPassword(firebaseAuth, email.trim(), password)
+      createUserWithEmailAndPassword(auth, email.trim(), password)
     );
     return credential.user;
   }
 
   async loginAsGuest(): Promise<User> {
-    const credential = await this.withTimeout(signInAnonymously(firebaseAuth));
+    const credential = await this.withTimeout(signInAnonymously(auth));
     return credential.user;
   }
 
   async logout(): Promise<void> {
-    await signOut(firebaseAuth);
+    await signOut(auth);
   }
 
   mapAuthError(error: unknown): string {

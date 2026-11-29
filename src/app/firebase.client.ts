@@ -8,5 +8,5 @@ export const firebaseApp = getApps().length
   ? getApp()
   : initializeApp(environment.firebase);
 
-export const firebaseAuth = getAuth(firebaseApp);
-export const firestoreDb = getFirestore(firebaseApp);
+export const db = getFirestore(firebaseApp);
+export const auth = getAuth(firebaseApp);

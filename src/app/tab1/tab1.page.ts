@@ -21,7 +21,7 @@ import {
   cartOutline,
   trashBinOutline,
 } from 'ionicons/icons';
-import { auth } from '../firebase.config';
+import { auth } from '../firebase.client';
 import { FridgeService, FridgeItem } from '../services/fridge.service';
 
 @Component({

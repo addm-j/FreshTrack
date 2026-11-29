@@ -26,7 +26,7 @@ import {
   trashOutline,
   cartOutline,
 } from 'ionicons/icons';
-import { auth } from '../firebase.config';
+import { auth } from '../firebase.client';
 import {
   ShoppingListService,
   ShoppingItem,
