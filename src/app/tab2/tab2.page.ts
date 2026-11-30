@@ -82,6 +82,7 @@ export class Tab2Page {
       imageUrl: this.imageUrl || 'assets/placeholder.png',
       expirationDate: Timestamp.fromDate(new Date(this.expirationDate)),
       ean: this.ean.trim(),
+      amount:this.amount
     });
 
     // Vyčištění formuláře a přepnutí zpět na Moje lednice (tab1)
