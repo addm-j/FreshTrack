@@ -22,6 +22,7 @@ export interface FridgeItem {
   expirationDate: Date;
   openedDate?: Date | null;
   ean?: string;
+  amount:string;
 }
 
 @Injectable({
@@ -48,6 +49,7 @@ export class FridgeService {
             ? (raw['openedDate'] as Timestamp).toDate()
             : null,
           ean: raw['ean'],
+          amount:raw['amount'],
         };
       });
       this.items.set(data);

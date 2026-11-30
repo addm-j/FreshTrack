@@ -44,6 +44,7 @@ export class Tab2Page {
   expirationDate = '';
   imageUrl = '';
   ean = '';
+  amount = '1';
 
   constructor() {
     addIcons({ barcodeOutline, saveOutline,searchOutline });

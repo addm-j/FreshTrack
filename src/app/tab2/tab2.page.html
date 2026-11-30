@@ -37,15 +37,28 @@
         label="Název produktu *"
         labelPlacement="stacked"
         placeholder="Např. Polotučné mléko"
-        [(ngModel)]="name">
+        [(ngModel)]="name"
+        required>
       </ion-input>
     </ion-item>
+
+    <ion-item>
+      <ion-input
+        label="Množství"
+        labelPlacement="stacked"
+        placeholder="Např. 1l"
+        [(ngModel)]="amount">
+      </ion-input>
+    </ion-item>
+
+
 
     <ion-item>
       <ion-select
         label="Umístění"
         labelPlacement="stacked"
-        [(ngModel)]="location">
+        [(ngModel)]="location"
+        required>
         <ion-select-option value="Lednice">Lednice</ion-select-option>
         <ion-select-option value="Mrazák">Mrazák</ion-select-option>
         <ion-select-option value="Spíž">Spíž</ion-select-option>
@@ -58,7 +71,8 @@
         label="Datum spotřeby *"
         labelPlacement="stacked"
         type="date"
-        [(ngModel)]="expirationDate">
+        [(ngModel)]="expirationDate"
+        required>
       </ion-input>
     </ion-item>
 
