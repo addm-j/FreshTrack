@@ -1,3 +1,5 @@
+<!-- eslint-disable @angular-eslint/template/interactive-supports-focus -->
+<!-- eslint-disable @angular-eslint/template/click-events-have-key-events -->
 <ion-header [translucent]="true">
   <ion-toolbar>
     <ion-title>Nákupní seznam</ion-title>
@@ -18,14 +20,19 @@
   </ion-header>
 
   <div class="ion-padding">
-    <ion-item lines="outline">
+    <ion-item lines="outline" class="add-input-item">
       <ion-input
         placeholder="Přidat položku..."
         [(ngModel)]="newItemName"
         (keyup.enter)="addItem()">
       </ion-input>
 
-      <ion-button slot="end" (click)="addItem()">
+      <ion-button
+        slot="end"
+        fill="solid"
+        color="primary"
+        class="square-action-btn"
+        (click)="addItem()">
         <ion-icon slot="icon-only" name="add-outline"></ion-icon>
       </ion-button>
     </ion-item>
@@ -33,10 +40,14 @@
 
   <ion-list>
     @for (item of shoppingListService.items(); track item.id) {
-      <ion-item>
+      <ion-item
+        class="shopping-item"
+        [class.is-checked]="item.checked"
+        (click)="toggleChecked(item)">
         <ion-checkbox
           slot="start"
           [checked]="item.checked"
+          (click)="$event.stopPropagation()"
           (ionChange)="toggleChecked(item)">
         </ion-checkbox>
 
@@ -46,15 +57,40 @@
           </ion-thumbnail>
         }
 
-        <ion-label
-          [style.text-decoration]="item.checked ? 'line-through' : 'none'"
-          [style.opacity]="item.checked ? '0.5' : '1'">
+        <ion-label>
           <h2>{{ item.name }}</h2>
         </ion-label>
 
-        <ion-button fill="clear" color="danger" slot="end" (click)="removeItem(item)">
-          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
-        </ion-button>
+        <div class="end-controls" slot="end" (click)="$event.stopPropagation()">
+          <div class="qty-stepper">
+            <ion-button
+              fill="clear"
+              size="small"
+              class="qty-btn"
+              [disabled]="item.quantity <= 1"
+              (click)="changeQuantity(item, -1)">
+              <ion-icon slot="icon-only" name="remove-outline"></ion-icon>
+            </ion-button>
+
+            <span class="qty-value">{{ item.quantity }}</span>
+
+            <ion-button
+              fill="clear"
+              size="small"
+              class="qty-btn"
+              (click)="changeQuantity(item, 1)">
+              <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+            </ion-button>
+          </div>
+
+          <ion-button
+            fill="solid"
+            color="danger"
+            class="square-action-btn"
+            (click)="removeItem(item)">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
       </ion-item>
     } @empty {
       <div class="ion-text-center ion-padding" style="opacity: 0.6; margin-top: 2rem;">

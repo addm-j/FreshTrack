@@ -6,6 +6,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDocs,
   onSnapshot,
   orderBy,
   query,
@@ -20,6 +21,7 @@ export interface ShoppingItem {
   imageUrl?: string;
   ean?: string;
   checked: boolean;
+  quantity: number;
 }
 
 @Injectable({
@@ -41,6 +43,7 @@ export class ShoppingListService {
           imageUrl: raw['imageUrl'] || '',
           ean: raw['ean'] || '',
           checked: !!raw['checked'],
+          quantity: Number(raw['quantity']) || 1,
         };
       });
       this.items.set(data);
@@ -49,16 +52,50 @@ export class ShoppingListService {
 
   async addItem(
     householdId: string,
-    item: { name: string; imageUrl?: string; ean?: string }
+    item: { name: string; imageUrl?: string; ean?: string; quantity?: number }
   ) {
+    const cleanName = item.name.trim();
+    const cleanEan = (item.ean || '').trim();
+    const addQty = item.quantity || 1;
+    if (!cleanName) return;
+
     const listRef = collection(db, `households/${householdId}/shoppingList`);
+    const snapshot = await getDocs(listRef);
+
+    const existingDoc = snapshot.docs.find((d) => {
+      const raw = d.data();
+      const docEan = String(raw['ean'] || '').trim();
+      const docName = String(raw['name'] || '').trim().toLowerCase();
+
+      if (cleanEan && docEan && cleanEan === docEan) {
+        return true;
+      }
+      return docName === cleanName.toLowerCase();
+    });
+
+    if (existingDoc) {
+      const currentQty = Number(existingDoc.data()['quantity']) || 1;
+      await updateDoc(existingDoc.ref, {
+        quantity: currentQty + addQty,
+        checked: false,
+      });
+      return;
+    }
+
     await addDoc(listRef, {
-      name: item.name,
+      name: cleanName,
       imageUrl: item.imageUrl || '',
-      ean: item.ean || '',
+      ean: cleanEan,
       checked: false,
+      quantity: addQty,
       addedAt: Timestamp.now(),
     });
+  }
+
+  async updateQuantity(householdId: string, itemId: string, quantity: number) {
+    const safeQty = Math.max(1, Math.floor(quantity));
+    const docRef = doc(db, `households/${householdId}/shoppingList/${itemId}`);
+    await updateDoc(docRef, { quantity: safeQty });
   }
 
   async toggleChecked(householdId: string, itemId: string, checked: boolean) {

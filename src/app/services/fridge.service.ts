@@ -1,8 +1,7 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import {
   Timestamp,
-  addDoc,
   collection,
   deleteDoc,
   doc,
@@ -13,6 +12,8 @@ import {
 } from 'firebase/firestore';
 
 import { db } from '../firebase.client';
+
+import { ShoppingListService } from './shopping-list.service';
 
 export interface FridgeItem {
   id?: string;
@@ -29,6 +30,7 @@ export interface FridgeItem {
   providedIn: 'root',
 })
 export class FridgeService {
+  private shoppingListService = inject(ShoppingListService);
   items = signal<FridgeItem[]>([]);
 
   listenToFridge(householdId: string) {
@@ -61,13 +63,11 @@ export class FridgeService {
   }
 
   async addToShoppingList(householdId: string, item: FridgeItem) {
-    const listRef = collection(db, `households/${householdId}/shoppingList`);
-    await addDoc(listRef, {
+    await this.shoppingListService.addItem(householdId, {
       name: item.name,
       imageUrl: item.imageUrl,
       ean: item.ean || '',
-      checked: false,
-      addedAt: Timestamp.now(),
+      quantity: 1,
     });
   }
 

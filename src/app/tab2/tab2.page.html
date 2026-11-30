@@ -83,10 +83,12 @@
       </ion-input>
       <ion-button
         slot="end"
-        fill="clear"
+        fill="solid"
+        color="primary"
         [disabled]="!ean"
         (click)="onBarcodeScanned(ean)"
-        title="Vyhledat produkt podle EAN">
+        title="Vyhledat produkt podle EAN"
+        class="square-action-btn">
         <ion-icon slot="icon-only" name="search-outline"></ion-icon>
       </ion-button>
     </ion-item>

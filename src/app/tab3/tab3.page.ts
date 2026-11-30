@@ -4,27 +4,28 @@ import { Component, effect, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
-  IonHeader,
-  IonToolbar,
-  IonTitle,
-  IonButtons,
   IonButton,
-  IonIcon,
+  IonButtons,
+  IonCheckbox,
   IonContent,
-  IonList,
+  IonHeader,
+  IonIcon,
+  IonInput,
   IonItem,
   IonLabel,
-  IonCheckbox,
-  IonInput,
+  IonList,
   IonThumbnail,
+  IonTitle,
+  IonToolbar,
 } from '@ionic/angular';
 import type { Unsubscribe } from 'firebase/firestore';
 import { addIcons } from 'ionicons';
 import {
-  personCircleOutline,
   addOutline,
-  trashOutline,
   cartOutline,
+  personCircleOutline,
+  removeOutline,
+  trashOutline,
 } from 'ionicons/icons';
 
 import { FirebaseAuthService } from '../services/firebase-auth.service';
@@ -65,6 +66,7 @@ export class Tab3Page implements OnDestroy {
     addIcons({
       personCircleOutline,
       addOutline,
+      removeOutline,
       trashOutline,
       cartOutline,
     });
@@ -88,6 +90,16 @@ export class Tab3Page implements OnDestroy {
       name,
     });
     this.newItemName = '';
+  }
+
+  async changeQuantity(item: ShoppingItem, delta: number) {
+    const hid = this.authService.householdId();
+    if (!item.id || !hid) return;
+
+    const nextQty = (item.quantity || 1) + delta;
+    if (nextQty < 1) return;
+
+    await this.shoppingListService.updateQuantity(hid, item.id, nextQty);
   }
 
   async toggleChecked(item: ShoppingItem) {

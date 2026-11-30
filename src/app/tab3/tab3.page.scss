@@ -1,0 +1,132 @@
+.add-input-item {
+  --min-height: 52px;
+
+  .square-action-btn {
+    margin-inline-start: 8px;
+  }
+}
+
+.shopping-item {
+  --min-height: 64px;
+  height: 64px;
+  --padding-start: 14px;
+  --inner-padding-end: 12px;
+  cursor: pointer;
+
+  ion-checkbox {
+    margin-inline-end: 10px;
+  }
+
+  ion-thumbnail {
+    --size: 42px;
+    --border-radius: 8px;
+    width: 42px;
+    height: 42px;
+    margin-top: 0;
+    margin-bottom: 0;
+    margin-inline-end: 10px;
+    background-color: #ffffff;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    padding: 3px;
+    transition: opacity 0.2s ease;
+
+    img {
+      object-fit: contain;
+      transition: filter 0.2s ease, opacity 0.2s ease;
+    }
+  }
+
+  ion-label {
+    margin-top: 0;
+    margin-bottom: 0;
+    margin-inline-end: 8px;
+    transition: opacity 0.2s ease;
+
+    h2 {
+      font-size: 0.98rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  &.is-checked {
+    ion-thumbnail {
+      opacity: 0.65;
+
+      img {
+        filter: grayscale(100%);
+        opacity: 0.45;
+      }
+    }
+
+    ion-label,
+    .qty-stepper {
+      opacity: 0.5;
+    }
+
+    ion-label h2 {
+      text-decoration: line-through;
+    }
+  }
+}
+
+.end-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: 4px;
+}
+
+.qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  background-color: rgba(148, 163, 184, 0.16);
+  border-radius: 10px;
+  height: 36px;
+  padding: 0 2px;
+  transition: opacity 0.2s ease;
+
+  .qty-btn {
+    --color: var(--ion-text-color, #0f172a);
+    --padding-start: 0;
+    --padding-end: 0;
+    width: 28px;
+    height: 32px;
+    min-width: 28px;
+    margin: 0;
+
+    ion-icon {
+      font-size: 1rem;
+    }
+  }
+
+  .qty-value {
+    min-width: 26px;
+    text-align: center;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--ion-text-color, #0f172a);
+    user-select: none;
+  }
+}
+
+.square-action-btn {
+  --color: #ffffff;
+  --border-radius: 10px;
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  margin: 0;
+
+  ion-icon {
+    color: #ffffff;
+    font-size: 1.15rem;
+  }
+}
