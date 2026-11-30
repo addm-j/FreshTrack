@@ -95,6 +95,7 @@ export class Tab2Page {
     if (product) {
       this.name = product.name;
       this.imageUrl = product.imageUrl;
+      this.amount = product.quantity;
     }
   }
 
