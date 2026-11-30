@@ -1,24 +1,15 @@
+/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-
-import {
-  IonHeader,
-  IonToolbar,
-  IonTitle,
-  IonContent,
-  IonButton,
-  IonIcon,
-  IonList,
-  IonItem,
-  IonInput,
-  IonSelect,
-  IonSelectOption,
-} from '@ionic/angular';
 import { Router } from '@angular/router';
 import { BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
+import { IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonIcon, IonList, IonItem, IonInput, IonSelect, IonSelectOption, IonButtons } from '@ionic/angular';
+import { signOut } from 'firebase/auth';
 import { collection, addDoc, Timestamp } from 'firebase/firestore';
 import { addIcons } from 'ionicons';
-import { barcodeOutline, saveOutline,searchOutline } from 'ionicons/icons';
+import { barcodeOutline, saveOutline, searchOutline } from 'ionicons/icons';
+
+
 import { auth, db } from '../firebase.client';
 import { OpenFoodService } from '../services/open-food.service';
 
@@ -40,7 +31,8 @@ import { OpenFoodService } from '../services/open-food.service';
     IonInput,
     IonSelect,
     IonSelectOption,
-  ],
+    IonButtons
+],
 })
 export class Tab2Page {
   private openFoodService = inject(OpenFoodService);
@@ -98,4 +90,9 @@ export class Tab2Page {
     this.ean = '';
     await this.router.navigateByUrl('/tabs/tab1');
   }
+
+    async logout() {
+      await signOut(auth);
+      await this.router.navigateByUrl('/login', { replaceUrl: true });
+    }
 }

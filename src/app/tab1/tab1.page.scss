@@ -6,14 +6,14 @@
 }
 
 .fridge-card {
-  background-color: #1f1f1f;
+  background-color: var(--ion-card-background, #ffffff);
   border-radius: 16px;
   padding: 18px;
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: 18px;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
   border-left: 8px solid #2dd36f;
 
   &.status-ok {
@@ -32,6 +32,7 @@
   height: 105px;
   min-width: 105px;
   background-color: #ffffff;
+  border: 1px solid rgba(148, 163, 184, 0.25);
   border-radius: 12px;
   padding: 8px;
   display: flex;
@@ -64,14 +65,14 @@
     margin: 0;
     font-size: 1.5rem;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--ion-text-color, #0f172a);
   }
 
   .badge {
     font-size: 0.9rem;
     font-weight: 600;
-    background-color: #2c2c2c;
-    color: #d4d4d4;
+    background-color: rgba(148, 163, 184, 0.18);
+    color: var(--ion-text-color, #334155);
     padding: 4px 10px;
     border-radius: 8px;
     white-space: nowrap;
@@ -83,7 +84,7 @@
   flex-direction: column;
   gap: 6px;
   font-size: 1rem;
-  color: #cccccc;
+  color: #475569;
 
   .date-row {
     display: flex;
@@ -92,17 +93,17 @@
 
     ion-icon {
       font-size: 1.2rem;
-      color: #8c8c8c;
+      color: var(--ion-color-medium, #64748b);
     }
 
     strong {
-      color: #ffffff;
+      color: var(--ion-text-color, #0f172a);
     }
 
     &.opened {
-      color: #ffc409;
+      color: #b45309;
       ion-icon {
-        color: #ffc409;
+        color: #b45309;
       }
     }
   }
@@ -123,6 +124,23 @@
 
     ion-icon {
       font-size: 1.35rem;
+    }
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .fridge-card {
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+  }
+
+  .dates {
+    color: #cccccc;
+
+    .date-row.opened {
+      color: #ffc409;
+      ion-icon {
+        color: #ffc409;
+      }
     }
   }
 }

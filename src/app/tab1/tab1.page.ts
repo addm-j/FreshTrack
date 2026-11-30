@@ -1,5 +1,8 @@
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 import { DatePipe } from '@angular/common';
+import type { OnInit, OnDestroy } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import {
   IonHeader,
   IonToolbar,
@@ -9,9 +12,8 @@ import {
   IonIcon,
   IonContent,
 } from '@ionic/angular';
-import { Router } from '@angular/router';
 import { signOut, onAuthStateChanged } from 'firebase/auth';
-import { Unsubscribe } from 'firebase/firestore';
+import type { Unsubscribe } from 'firebase/firestore';
 import { addIcons } from 'ionicons';
 import {
   logOutOutline,
@@ -21,8 +23,10 @@ import {
   cartOutline,
   trashBinOutline,
 } from 'ionicons/icons';
+
 import { auth } from '../firebase.client';
-import { FridgeService, FridgeItem } from '../services/fridge.service';
+import type { FridgeItem } from '../services/fridge.service';
+import { FridgeService } from '../services/fridge.service';
 
 @Component({
   selector: 'app-tab1',

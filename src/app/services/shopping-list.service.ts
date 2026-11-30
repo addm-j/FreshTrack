@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 import { Injectable, signal } from '@angular/core';
 import {
   collection,
@@ -10,6 +11,7 @@ import {
   addDoc,
   Timestamp,
 } from 'firebase/firestore';
+
 import { db } from '../firebase.client';
 
 export interface ShoppingItem {

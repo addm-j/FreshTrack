@@ -1,4 +1,4 @@
-<ion-header [translucent]="true" class="ion-no-border">
+<ion-header class="ion-no-border">
   <ion-toolbar class="terms-toolbar">
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/login" text="Zpět"></ion-back-button>
@@ -7,9 +7,8 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="terms-content">
+<ion-content class="terms-content">
   <div class="terms-wrapper">
-    <!-- Hlavička ve stejném stylu jako na loginu -->
     <div class="brand-header">
       <div class="logo-circle">
         <ion-icon name="shield-checkmark-outline"></ion-icon>
@@ -18,7 +17,6 @@
       <p>Pravidla používání aplikace FreshTrack</p>
     </div>
 
-    <!-- Hlavní karta s textem -->
     <ion-card class="terms-card">
       <ion-card-content>
         <div class="last-updated">
@@ -83,7 +81,5 @@
         </ion-button>
       </ion-card-content>
     </ion-card>
-
-  
   </div>
 </ion-content>

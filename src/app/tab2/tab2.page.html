@@ -1,6 +1,12 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
     <ion-title>Přidat položku</ion-title>
+    <ion-buttons slot="end">
+      <ion-button color="danger" (click)="logout()">
+        <ion-icon slot="start" name="log-out-outline"></ion-icon>
+        Odhlásit
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
@@ -78,7 +84,7 @@
   <!-- Tlačítko pro uložení do lednice -->
   <ion-button
     expand="block"
-    color="success"
+    color="primary"
     class="ion-margin-top"
     [disabled]="!name || !expirationDate"
     (click)="saveItem()">

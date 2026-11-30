@@ -32,6 +32,8 @@ ui-debug.log*
 *serviceAccountKey*.json
 *firebase-adminsdk*.json
 
+README.md
+
 # Android / iOS Signing Keys
 *.pem
 *.key

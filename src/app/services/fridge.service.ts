@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 import { Injectable, signal } from '@angular/core';
 import {
   collection,
@@ -10,6 +11,7 @@ import {
   addDoc,
   Timestamp,
 } from 'firebase/firestore';
+
 import { db } from '../firebase.client';
 
 export interface FridgeItem {
@@ -52,13 +54,13 @@ export class FridgeService {
     });
   }
 
-  // Modré tlačítko: Označit jako otevřené
+  // Označit jako otevřené
   async markAsOpened(userId: string, itemId: string) {
     const docRef = doc(db, `users/${userId}/fridge/${itemId}`);
     await updateDoc(docRef, { openedDate: Timestamp.now() });
   }
 
-  // Zelené tlačítko: Přidat na nákupní seznam (vytvoří kolekci shoppingList)
+  // Přidat na nákupní seznam (vytvoří kolekci shoppingList)
   async addToShoppingList(userId: string, item: FridgeItem) {
     const listRef = collection(db, `users/${userId}/shoppingList`);
     await addDoc(listRef, {
@@ -70,7 +72,7 @@ export class FridgeService {
     });
   }
 
-  // Červené tlačítko: Vyhodit / smazat
+  // Vyhodit / smazat
   async deleteItem(userId: string, itemId: string) {
     const docRef = doc(db, `users/${userId}/fridge/${itemId}`);
     await deleteDoc(docRef);
