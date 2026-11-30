@@ -21,6 +21,7 @@ import { collection, addDoc, Timestamp } from 'firebase/firestore';
 import { addIcons } from 'ionicons';
 import {
   barcodeOutline,
+  cartOutline,
   personCircleOutline,
   saveOutline,
   searchOutline,
@@ -29,6 +30,7 @@ import {
 import { db } from '../firebase.client';
 import { FirebaseAuthService } from '../services/firebase-auth.service';
 import { OpenFoodService } from '../services/open-food.service';
+import { ShoppingListService } from '../services/shopping-list.service';
 
 @Component({
   selector: 'app-tab2',
@@ -55,6 +57,7 @@ import { OpenFoodService } from '../services/open-food.service';
 export class Tab2Page {
   private authService = inject(FirebaseAuthService);
   private openFoodService = inject(OpenFoodService);
+  private shoppingListService = inject(ShoppingListService);
   private router = inject(Router);
 
   name = '';
@@ -65,7 +68,13 @@ export class Tab2Page {
   amount = '1';
 
   constructor() {
-    addIcons({ barcodeOutline, personCircleOutline, saveOutline, searchOutline });
+    addIcons({
+      barcodeOutline,
+      cartOutline,
+      personCircleOutline,
+      saveOutline,
+      searchOutline,
+    });
   }
 
   async scanBarcode() {
@@ -91,7 +100,7 @@ export class Tab2Page {
 
   async saveItem() {
     const hid = this.authService.householdId();
-    if (!hid || !this.name || !this.expirationDate) return;
+    if (!hid || !this.name.trim() || !this.expirationDate) return;
 
     const fridgeRef = collection(db, `households/${hid}/fridge`);
     await addDoc(fridgeRef, {
@@ -103,10 +112,34 @@ export class Tab2Page {
       amount: this.amount,
     });
 
+    this.resetForm();
+    await this.router.navigateByUrl('/tabs/tab1');
+  }
+
+  async addToShoppingList() {
+    const hid = this.authService.householdId();
+    if (!hid || !this.name.trim()) return;
+
+    const parsedQty = /^\d+$/.test(this.amount.trim())
+      ? Number(this.amount.trim())
+      : 1;
+
+    await this.shoppingListService.addItem(hid, {
+      name: this.name.trim(),
+      imageUrl: this.imageUrl || '',
+      ean: this.ean.trim(),
+      quantity: parsedQty,
+    });
+
+    this.resetForm();
+    await this.router.navigateByUrl('/tabs/tab3');
+  }
+
+  private resetForm() {
     this.name = '';
     this.expirationDate = '';
     this.imageUrl = '';
     this.ean = '';
-    await this.router.navigateByUrl('/tabs/tab1');
+    this.amount = '1';
   }
 }

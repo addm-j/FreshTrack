@@ -94,14 +94,25 @@
     </ion-item>
   </ion-list>
 
-  <!-- Tlačítko pro uložení do lednice -->
-  <ion-button
-    expand="block"
-    color="primary"
-    class="ion-margin-top"
-    [disabled]="!name || !expirationDate"
-    (click)="saveItem()">
-    <ion-icon slot="start" name="save-outline"></ion-icon>
-    Uložit do lednice
-  </ion-button>
+  <!-- Tlačítka pro uložení do lednice nebo přidání na nákupní seznam -->
+  <div class="bottom-actions ion-margin-top">
+    <ion-button
+      color="primary"
+      class="save-btn"
+      [disabled]="!name.trim() || !expirationDate"
+      (click)="saveItem()">
+      <ion-icon slot="start" name="save-outline"></ion-icon>
+      Uložit do lednice
+    </ion-button>
+
+    <ion-button
+      fill="solid"
+      color="success"
+      class="cart-action-btn"
+      title="Přidat pouze na nákupní seznam"
+      [disabled]="!name.trim()"
+      (click)="addToShoppingList()">
+      <ion-icon slot="icon-only" name="cart-outline"></ion-icon>
+    </ion-button>
+  </div>
 </ion-content>
