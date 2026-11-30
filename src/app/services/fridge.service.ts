@@ -9,6 +9,7 @@ import {
   orderBy,
   query,
   updateDoc,
+  getDoc
 } from 'firebase/firestore';
 
 import { db } from '../firebase.client';
@@ -58,9 +59,16 @@ export class FridgeService {
   }
 
   async markAsOpened(householdId: string, itemId: string) {
-    const docRef = doc(db, `households/${householdId}/fridge/${itemId}`);
-    await updateDoc(docRef, { openedDate: Timestamp.now() });
+  const docRef = doc(db, `households/${householdId}/fridge/${itemId}`);
+  const snap = await getDoc(docRef);
+
+  if (snap.exists()) {
+    const isOpened = !!snap.data()['openedDate'];
+    await updateDoc(docRef, {
+      openedDate: isOpened ? null : Timestamp.now(),
+    });
   }
+}
 
   async addToShoppingList(householdId: string, item: FridgeItem) {
     await this.shoppingListService.addItem(householdId, {

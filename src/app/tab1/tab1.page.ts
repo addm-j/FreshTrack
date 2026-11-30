@@ -11,6 +11,7 @@ import {
   IonButton,
   IonIcon,
   IonContent,
+  AlertController
 } from '@ionic/angular';
 import type { Unsubscribe } from 'firebase/firestore';
 import { addIcons } from 'ionicons';
@@ -50,6 +51,7 @@ export class Tab1Page implements OnDestroy {
   fridgeService = inject(FridgeService);
   authService = inject(FirebaseAuthService);
   private unsubscribeFridge?: Unsubscribe;
+  private alertCtrl = inject(AlertController);
 
   constructor() {
     addIcons({
@@ -85,24 +87,70 @@ export class Tab1Page implements OnDestroy {
   }
 
   async openItem(item: FridgeItem) {
-    const hid = this.authService.householdId();
-    if (item.id && hid) {
-      await this.fridgeService.markAsOpened(hid, item.id);
-    }
+ const hid = this.authService.householdId();
+  if (!item.id || !hid) return;
+
+  const isOpened = !!item.openedDate;
+
+  const alert = await this.alertCtrl.create({
+    header: isOpened ? 'Zavřít položku?' : 'Otevřít položku?',
+    message: isOpened
+      ? `Opravdu chcete označit "${item.name}" jako neotevřené?`
+      : `Opravdu chcete označit "${item.name}" jako otevřené?`,
+    buttons: [
+      {
+        text: 'Zrušit',
+        role: 'cancel',
+      },
+      {
+        text: isOpened ? 'Ano, zavřít' : 'Ano, otevřít',
+        handler: async () => {
+          await this.fridgeService.markAsOpened(hid, item.id!);
+        },
+      },
+    ],
+  });
+
+  await alert.present();
   }
 
   async addToCart(item: FridgeItem) {
     const hid = this.authService.householdId();
     if (hid) {
       await this.fridgeService.addToShoppingList(hid, item);
+
+      const alert = await this.alertCtrl.create({
+        header: 'Přidáno',
+        message: `Položka ${item.name} byla přidána do nákupního seznamu.`,
+        buttons: ['OK'],
+      });
+      await alert.present();
     }
   }
 
   async removeItem(item: FridgeItem) {
     const hid = this.authService.householdId();
-    if (item.id && hid) {
-      await this.fridgeService.deleteItem(hid, item.id);
-    }
+    if (!item.id || !hid) return;
+
+    const alert = await this.alertCtrl.create({
+      header: 'Smazat položku?',
+      message: `Opravdu chcete odstranit "${item.name}" z lednice?`,
+      buttons: [
+        {
+          text: 'Zrušit',
+          role: 'cancel',
+        },
+        {
+          text: 'Smazat',
+          role: 'destructive', // Na iOS zvýrazní tlačítko červeně
+          handler: async () => {
+            await this.fridgeService.deleteItem(hid, item.id!);
+          },
+        },
+      ],
+    });
+
+    await alert.present();
   }
 
   ngOnDestroy() {

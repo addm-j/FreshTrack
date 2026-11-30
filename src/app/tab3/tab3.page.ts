@@ -17,6 +17,7 @@ import {
   IonThumbnail,
   IonTitle,
   IonToolbar,
+  AlertController
 } from '@ionic/angular';
 import type { Unsubscribe } from 'firebase/firestore';
 import { addIcons } from 'ionicons';
@@ -58,7 +59,7 @@ import { ShoppingListService } from '../services/shopping-list.service';
 export class Tab3Page implements OnDestroy {
   shoppingListService = inject(ShoppingListService);
   authService = inject(FirebaseAuthService);
-
+  private alertCtrl = inject(AlertController);
   private unsubscribeList?: Unsubscribe;
   newItemName = '';
 
@@ -113,12 +114,30 @@ export class Tab3Page implements OnDestroy {
     }
   }
 
-  async removeItem(item: ShoppingItem) {
-    const hid = this.authService.householdId();
-    if (item.id && hid) {
-      await this.shoppingListService.deleteItem(hid, item.id);
-    }
+async removeItem(item: ShoppingItem) {
+  const hid = this.authService.householdId();
+  if (item.id && hid) {
+    const alert = await this.alertCtrl.create({
+      header: 'Smazat položku?',
+      message: `Opravdu chcete odstranit "${item.name}" z nákupního seznamu?`,
+      buttons: [
+        {
+          text: 'Zrušit',
+          role: 'cancel',
+        },
+        {
+          text: 'Smazat',
+          role: 'destructive',
+          handler: async () => {
+            await this.shoppingListService.deleteItem(hid, item.id!);
+          },
+        },
+      ],
+    });
+
+    await alert.present(); 
   }
+}
 
   ngOnDestroy() {
     this.unsubscribeList?.();
