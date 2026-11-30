@@ -1,16 +1,33 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
-import { IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonIcon, IonList, IonItem, IonInput, IonSelect, IonSelectOption, IonButtons } from '@ionic/angular';
-import { signOut } from 'firebase/auth';
+import {
+  IonHeader,
+  IonToolbar,
+  IonTitle,
+  IonContent,
+  IonButton,
+  IonIcon,
+  IonList,
+  IonItem,
+  IonInput,
+  IonSelect,
+  IonSelectOption,
+  IonButtons,
+} from '@ionic/angular';
 import { collection, addDoc, Timestamp } from 'firebase/firestore';
 import { addIcons } from 'ionicons';
-import { barcodeOutline, saveOutline, searchOutline } from 'ionicons/icons';
+import {
+  barcodeOutline,
+  personCircleOutline,
+  saveOutline,
+  searchOutline,
+} from 'ionicons/icons';
 
-
-import { auth, db } from '../firebase.client';
+import { db } from '../firebase.client';
+import { FirebaseAuthService } from '../services/firebase-auth.service';
 import { OpenFoodService } from '../services/open-food.service';
 
 @Component({
@@ -20,6 +37,7 @@ import { OpenFoodService } from '../services/open-food.service';
   standalone: true,
   imports: [
     FormsModule,
+    RouterLink,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -31,14 +49,14 @@ import { OpenFoodService } from '../services/open-food.service';
     IonInput,
     IonSelect,
     IonSelectOption,
-    IonButtons
-],
+    IonButtons,
+  ],
 })
 export class Tab2Page {
+  private authService = inject(FirebaseAuthService);
   private openFoodService = inject(OpenFoodService);
   private router = inject(Router);
 
-  // Pole formuláře navázaná přes [(ngModel)]
   name = '';
   location = 'Lednice';
   expirationDate = '';
@@ -47,7 +65,7 @@ export class Tab2Page {
   amount = '1';
 
   constructor() {
-    addIcons({ barcodeOutline, saveOutline,searchOutline });
+    addIcons({ barcodeOutline, personCircleOutline, saveOutline, searchOutline });
   }
 
   async scanBarcode() {
@@ -72,29 +90,23 @@ export class Tab2Page {
   }
 
   async saveItem() {
-    const userId = auth.currentUser?.uid;
-    if (!userId || !this.name || !this.expirationDate) return;
+    const hid = this.authService.householdId();
+    if (!hid || !this.name || !this.expirationDate) return;
 
-    const fridgeRef = collection(db, `users/${userId}/fridge`);
+    const fridgeRef = collection(db, `households/${hid}/fridge`);
     await addDoc(fridgeRef, {
       name: this.name.trim(),
       location: this.location,
       imageUrl: this.imageUrl || 'assets/placeholder.png',
       expirationDate: Timestamp.fromDate(new Date(this.expirationDate)),
       ean: this.ean.trim(),
-      amount:this.amount
+      amount: this.amount,
     });
 
-    // Vyčištění formuláře a přepnutí zpět na Moje lednice (tab1)
     this.name = '';
     this.expirationDate = '';
     this.imageUrl = '';
     this.ean = '';
     await this.router.navigateByUrl('/tabs/tab1');
   }
-
-    async logout() {
-      await signOut(auth);
-      await this.router.navigateByUrl('/login', { replaceUrl: true });
-    }
 }

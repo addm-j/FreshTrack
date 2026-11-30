@@ -11,19 +11,22 @@ export const routes: Routes = [
   {
     path: 'login',
     canActivate: [guestOnlyGuard],
-    loadComponent: () =>
-      import('./pages/login/login.page').then((m) => m.LoginPage),
+    loadComponent: () => import('./pages/login/login.page').then((m) => m.LoginPage),
   },
   {
     path: 'terms',
+    loadComponent: () => import('./pages/terms/terms.page').then((m) => m.TermsPage),
+  },
+  {
+    path: 'profile',
+    canActivate: [authGuard],
     loadComponent: () =>
-      import('./pages/terms/terms.page').then((m) => m.TermsPage),
+      import('./pages/profile/profile.page').then((m) => m.ProfilePage),
   },
   {
     path: 'tabs',
     canActivate: [authGuard],
-    loadChildren: () =>
-      import('./tabs/tabs.routes').then((m) => m.routes),
+    loadChildren: () => import('./tabs/tabs.routes').then((m) => m.routes),
   },
   {
     path: '**',

@@ -1,20 +1,20 @@
 .cards-container {
-  padding: 18px;
+  padding: 12px 14px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 12px;
 }
 
 .fridge-card {
   background-color: var(--ion-card-background, #ffffff);
-  border-radius: 16px;
-  padding: 18px;
+  border-radius: 14px;
+  padding: 12px;
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 18px;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
-  border-left: 8px solid #2dd36f;
+  gap: 12px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+  border-left: 6px solid #2dd36f;
 
   &.status-ok {
     border-left-color: #2dd36f;
@@ -28,13 +28,13 @@
 }
 
 .image-wrapper {
-  width: 105px;
-  height: 105px;
-  min-width: 105px;
+  width: 76px;
+  height: 76px;
+  min-width: 76px;
   background-color: #ffffff;
   border: 1px solid rgba(148, 163, 184, 0.25);
-  border-radius: 12px;
-  padding: 8px;
+  border-radius: 10px;
+  padding: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -49,51 +49,68 @@
 
 .card-content {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 
   .title {
     margin: 0;
-    font-size: 1.5rem;
+    font-size: 1.12rem;
     font-weight: 700;
+    line-height: 1.25;
     color: var(--ion-text-color, #0f172a);
   }
+}
+
+.meta-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 
   .badge {
-    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.78rem;
     font-weight: 600;
-    background-color: rgba(148, 163, 184, 0.18);
-    color: var(--ion-text-color, #334155);
-    padding: 4px 10px;
-    border-radius: 8px;
+    padding: 3px 9px;
+    border-radius: 999px;
     white-space: nowrap;
+
+    ion-icon {
+      font-size: 0.9rem;
+    }
+  }
+
+  .badge-location {
+    background-color: rgba(2, 132, 199, 0.12);
+    color: #0369a1;
+  }
+
+  .badge-amount {
+    background-color: rgba(22, 163, 74, 0.12);
+    color: #15803d;
   }
 }
 
 .dates {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 1rem;
+  gap: 3px;
+  font-size: 0.85rem;
   color: #475569;
 
   .date-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
 
     ion-icon {
-      font-size: 1.2rem;
+      font-size: 1rem;
       color: var(--ion-color-medium, #64748b);
+      flex-shrink: 0;
     }
 
     strong {
@@ -112,29 +129,54 @@
 .action-btns {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
-  margin-top: 6px;
+  gap: 8px;
+  margin-top: 4px;
 
   ion-button {
+    --color: #ffffff;
     --border-radius: 10px;
-    --padding-start: 14px;
-    --padding-end: 14px;
+    --padding-start: 0;
+    --padding-end: 0;
+    --padding-top: 0;
+    --padding-bottom: 0;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
     margin: 0;
-    height: 44px;
 
     ion-icon {
-      font-size: 1.35rem;
+      color: #ffffff;
+      font-size: 1.15rem;
+    }
+
+    &.btn-open {
+      --background: #f97316;
+      --background-activated: #ea580c;
+      --background-hover: #ea580c;
     }
   }
 }
 
 @media (prefers-color-scheme: dark) {
   .fridge-card {
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  }
+
+  .meta-badges {
+    .badge-location {
+      background-color: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+    }
+
+    .badge-amount {
+      background-color: rgba(74, 222, 128, 0.16);
+      color: #4ade80;
+    }
   }
 
   .dates {
-    color: #cccccc;
+    color: #cbd5e1;
 
     .date-row.opened {
       color: #ffc409;

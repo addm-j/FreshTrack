@@ -1,15 +1,15 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 import { Injectable, signal } from '@angular/core';
 import {
-  collection,
-  onSnapshot,
-  query,
-  orderBy,
-  doc,
-  updateDoc,
-  deleteDoc,
-  addDoc,
   Timestamp,
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  orderBy,
+  query,
+  updateDoc,
 } from 'firebase/firestore';
 
 import { db } from '../firebase.client';
@@ -22,7 +22,7 @@ export interface FridgeItem {
   expirationDate: Date;
   openedDate?: Date | null;
   ean?: string;
-  amount:string;
+  amount: string;
 }
 
 @Injectable({
@@ -31,9 +31,8 @@ export interface FridgeItem {
 export class FridgeService {
   items = signal<FridgeItem[]>([]);
 
-  // Čtení kolekce v reálném čase
-  listenToFridge(userId: string) {
-    const ref = collection(db, `users/${userId}/fridge`);
+  listenToFridge(householdId: string) {
+    const ref = collection(db, `households/${householdId}/fridge`);
     const q = query(ref, orderBy('expirationDate', 'asc'));
 
     return onSnapshot(q, (snapshot) => {
@@ -49,22 +48,20 @@ export class FridgeService {
             ? (raw['openedDate'] as Timestamp).toDate()
             : null,
           ean: raw['ean'],
-          amount:raw['amount'],
+          amount: raw['amount'],
         };
       });
       this.items.set(data);
     });
   }
 
-  // Označit jako otevřené
-  async markAsOpened(userId: string, itemId: string) {
-    const docRef = doc(db, `users/${userId}/fridge/${itemId}`);
+  async markAsOpened(householdId: string, itemId: string) {
+    const docRef = doc(db, `households/${householdId}/fridge/${itemId}`);
     await updateDoc(docRef, { openedDate: Timestamp.now() });
   }
 
-  // Přidat na nákupní seznam (vytvoří kolekci shoppingList)
-  async addToShoppingList(userId: string, item: FridgeItem) {
-    const listRef = collection(db, `users/${userId}/shoppingList`);
+  async addToShoppingList(householdId: string, item: FridgeItem) {
+    const listRef = collection(db, `households/${householdId}/shoppingList`);
     await addDoc(listRef, {
       name: item.name,
       imageUrl: item.imageUrl,
@@ -74,9 +71,8 @@ export class FridgeService {
     });
   }
 
-  // Vyhodit / smazat
-  async deleteItem(userId: string, itemId: string) {
-    const docRef = doc(db, `users/${userId}/fridge/${itemId}`);
+  async deleteItem(householdId: string, itemId: string) {
+    const docRef = doc(db, `households/${householdId}/fridge/${itemId}`);
     await deleteDoc(docRef);
   }
 }

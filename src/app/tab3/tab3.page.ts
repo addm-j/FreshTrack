@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-import type { OnInit, OnDestroy } from '@angular/core';
-import { Component, inject } from '@angular/core';
+import type { OnDestroy } from '@angular/core';
+import { Component, effect, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import {
   IonHeader,
   IonToolbar,
@@ -18,22 +18,18 @@ import {
   IonInput,
   IonThumbnail,
 } from '@ionic/angular';
-import { signOut, onAuthStateChanged } from 'firebase/auth';
 import type { Unsubscribe } from 'firebase/firestore';
 import { addIcons } from 'ionicons';
 import {
-  logOutOutline,
+  personCircleOutline,
   addOutline,
   trashOutline,
   cartOutline,
 } from 'ionicons/icons';
 
-import { auth } from '../firebase.client';
-import type {
-  ShoppingItem} from '../services/shopping-list.service';
-import {
-  ShoppingListService
-} from '../services/shopping-list.service';
+import { FirebaseAuthService } from '../services/firebase-auth.service';
+import type { ShoppingItem } from '../services/shopping-list.service';
+import { ShoppingListService } from '../services/shopping-list.service';
 
 @Component({
   selector: 'app-tab3',
@@ -42,6 +38,7 @@ import {
   standalone: true,
   imports: [
     FormsModule,
+    RouterLink,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -57,53 +54,47 @@ import {
     IonThumbnail,
   ],
 })
-export class Tab3Page implements OnInit, OnDestroy {
+export class Tab3Page implements OnDestroy {
   shoppingListService = inject(ShoppingListService);
-  private router = inject(Router);
- 
-
-
+  authService = inject(FirebaseAuthService);
 
   private unsubscribeList?: Unsubscribe;
-  private unsubscribeAuth?: Unsubscribe;
-  userId = '';
-
   newItemName = '';
 
   constructor() {
     addIcons({
-      logOutOutline,
+      personCircleOutline,
       addOutline,
       trashOutline,
       cartOutline,
     });
-  }
 
-  ngOnInit() {
-    this.unsubscribeAuth = onAuthStateChanged(auth, (user) => {
-      if (user) {
-        this.userId = user.uid;
-        this.unsubscribeList?.();
+    effect(() => {
+      const hid = this.authService.householdId();
+      this.unsubscribeList?.();
+      if (hid) {
         this.unsubscribeList =
-          this.shoppingListService.listenToShoppingList(user.uid);
+          this.shoppingListService.listenToShoppingList(hid);
       }
     });
   }
 
   async addItem() {
     const name = this.newItemName.trim();
-    if (!name || !this.userId) return;
+    const hid = this.authService.householdId();
+    if (!name || !hid) return;
 
-    await this.shoppingListService.addItem(this.userId, {
+    await this.shoppingListService.addItem(hid, {
       name,
     });
     this.newItemName = '';
   }
 
   async toggleChecked(item: ShoppingItem) {
-    if (item.id && this.userId) {
+    const hid = this.authService.householdId();
+    if (item.id && hid) {
       await this.shoppingListService.toggleChecked(
-        this.userId,
+        hid,
         item.id,
         !item.checked
       );
@@ -111,18 +102,13 @@ export class Tab3Page implements OnInit, OnDestroy {
   }
 
   async removeItem(item: ShoppingItem) {
-    if (item.id && this.userId) {
-      await this.shoppingListService.deleteItem(this.userId, item.id);
+    const hid = this.authService.householdId();
+    if (item.id && hid) {
+      await this.shoppingListService.deleteItem(hid, item.id);
     }
-  }
-
-  async logout() {
-    await signOut(auth);
-    await this.router.navigateByUrl('/login', { replaceUrl: true });
   }
 
   ngOnDestroy() {
     this.unsubscribeList?.();
-    this.unsubscribeAuth?.();
   }
 }

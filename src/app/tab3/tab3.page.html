@@ -2,9 +2,9 @@
   <ion-toolbar>
     <ion-title>Nákupní seznam</ion-title>
     <ion-buttons slot="end">
-      <ion-button color="danger" (click)="logout()">
-        <ion-icon slot="start" name="log-out-outline"></ion-icon>
-        Odhlásit
+      <ion-button routerLink="/profile">
+        <ion-icon slot="start" name="person-circle-outline"></ion-icon>
+        Profil
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
@@ -24,7 +24,7 @@
         [(ngModel)]="newItemName"
         (keyup.enter)="addItem()">
       </ion-input>
-     
+
       <ion-button slot="end" (click)="addItem()">
         <ion-icon slot="icon-only" name="add-outline"></ion-icon>
       </ion-button>
@@ -50,7 +50,6 @@
           [style.text-decoration]="item.checked ? 'line-through' : 'none'"
           [style.opacity]="item.checked ? '0.5' : '1'">
           <h2>{{ item.name }}</h2>
-         
         </ion-label>
 
         <ion-button fill="clear" color="danger" slot="end" (click)="removeItem(item)">

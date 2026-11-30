@@ -1,0 +1,144 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="profile-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/tab1" text="Zpět"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Správa profilu</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <!-- Informace o účtu -->
+  <ion-card class="profile-card">
+    <ion-card-header>
+      <div class="card-title-row">
+        <ion-icon name="person-circle-outline" color="primary"></ion-icon>
+        <ion-card-title>Můj účet</ion-card-title>
+      </div>
+    </ion-card-header>
+    <ion-card-content>
+      @if (authService.currentUser(); as user) {
+        <div class="account-info">
+          <p class="account-email">
+            {{ user.isAnonymous ? 'Anonymní účet (Host)' : user.email }}
+          </p>
+          <ion-badge [color]="user.isAnonymous ? 'warning' : 'success'">
+            {{ user.isAnonymous ? 'Režim hosta' : 'Registrovaný účet' }}
+          </ion-badge>
+        </div>
+        @if (user.isAnonymous) {
+          <ion-text color="medium">
+            <p class="helper-note">
+              V režimu hosta jsou data vázána na toto zařízení. Pokud se odhlásíte, přístup k tomuto účtu zanikne.
+            </p>
+          </ion-text>
+        }
+      }
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Sdílená domácnost -->
+  <ion-card class="profile-card">
+    <ion-card-header>
+      <div class="card-title-row">
+        <ion-icon name="home-outline" color="secondary"></ion-icon>
+        <ion-card-title>Sdílená domácnost</ion-card-title>
+      </div>
+    </ion-card-header>
+    <ion-card-content>
+      <p class="section-desc">
+        Sdílejte tento kód s členy domácnosti. Všichni se stejným kódem vidí stejnou lednici i nákupní seznam v reálném čase.
+      </p>
+
+      <div class="code-box">
+        <div>
+          <span class="code-label">Aktivní kód domácnosti</span>
+          <div class="code-value">
+            {{ authService.householdId() || 'Načítám...' }}
+          </div>
+        </div>
+        <ion-button
+          fill="solid"
+          color="primary"
+          (click)="copyHouseholdCode()"
+          [disabled]="!authService.householdId()">
+          <ion-icon slot="start" name="copy-outline"></ion-icon>
+          Kopírovat
+        </ion-button>
+      </div>
+
+      <div class="members-row">
+        <ion-icon name="people-outline"></ion-icon>
+        <span>Počet připojených členů: <strong>{{ authService.membersCount() }}</strong></span>
+      </div>
+
+      @if (errorMessage) {
+        <div class="status-banner error">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+      @if (successMessage) {
+        <div class="status-banner success">
+          <ion-icon name="checkmark-circle-outline"></ion-icon>
+          <span>{{ successMessage }}</span>
+        </div>
+      }
+
+      <div class="join-section">
+        <ion-input
+          label="Připojit se k jiné domácnosti"
+          labelPlacement="stacked"
+          fill="outline"
+          placeholder="Např. K9M4P2"
+          maxlength="12"
+          [(ngModel)]="joinCodeInput"
+          [disabled]="isBusy">
+        </ion-input>
+
+        <ion-button
+          expand="block"
+          color="secondary"
+          class="join-btn"
+          (click)="joinHousehold()"
+          [disabled]="isBusy || !joinCodeInput.trim()">
+          @if (isBusy) {
+            <ion-spinner name="crescent"></ion-spinner>
+          } @else {
+            <ion-icon slot="start" name="enter-outline"></ion-icon>
+            Připojit se pomocí kódu
+          }
+        </ion-button>
+
+        <ion-button
+          expand="block"
+          fill="outline"
+          color="medium"
+          class="new-household-btn"
+          (click)="createOwnHousehold()"
+          [disabled]="isBusy">
+          <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+          Vytvořit novou vlastní domácnost
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Odhlášení -->
+  <ion-button
+    expand="block"
+    color="danger"
+    class="logout-btn"
+    (click)="logout()">
+    <ion-icon slot="start" name="log-out-outline"></ion-icon>
+    Odhlásit se
+  </ion-button>
+
+  <ion-toast
+    [isOpen]="isToastOpen"
+    [message]="toastMessage"
+    [duration]="2200"
+    position="bottom"
+    (didDismiss)="isToastOpen = false">
+  </ion-toast>
+</ion-content>

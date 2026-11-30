@@ -1,15 +1,15 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 import { Injectable, signal } from '@angular/core';
 import {
-  collection,
-  onSnapshot,
-  query,
-  orderBy,
-  doc,
-  updateDoc,
-  deleteDoc,
-  addDoc,
   Timestamp,
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  orderBy,
+  query,
+  updateDoc,
 } from 'firebase/firestore';
 
 import { db } from '../firebase.client';
@@ -28,8 +28,8 @@ export interface ShoppingItem {
 export class ShoppingListService {
   items = signal<ShoppingItem[]>([]);
 
-  listenToShoppingList(userId: string) {
-    const ref = collection(db, `users/${userId}/shoppingList`);
+  listenToShoppingList(householdId: string) {
+    const ref = collection(db, `households/${householdId}/shoppingList`);
     const q = query(ref, orderBy('addedAt', 'desc'));
 
     return onSnapshot(q, (snapshot) => {
@@ -48,10 +48,10 @@ export class ShoppingListService {
   }
 
   async addItem(
-    userId: string,
+    householdId: string,
     item: { name: string; imageUrl?: string; ean?: string }
   ) {
-    const listRef = collection(db, `users/${userId}/shoppingList`);
+    const listRef = collection(db, `households/${householdId}/shoppingList`);
     await addDoc(listRef, {
       name: item.name,
       imageUrl: item.imageUrl || '',
@@ -61,13 +61,13 @@ export class ShoppingListService {
     });
   }
 
-  async toggleChecked(userId: string, itemId: string, checked: boolean) {
-    const docRef = doc(db, `users/${userId}/shoppingList/${itemId}`);
+  async toggleChecked(householdId: string, itemId: string, checked: boolean) {
+    const docRef = doc(db, `households/${householdId}/shoppingList/${itemId}`);
     await updateDoc(docRef, { checked });
   }
 
-  async deleteItem(userId: string, itemId: string) {
-    const docRef = doc(db, `users/${userId}/shoppingList/${itemId}`);
+  async deleteItem(householdId: string, itemId: string) {
+    const docRef = doc(db, `households/${householdId}/shoppingList/${itemId}`);
     await deleteDoc(docRef);
   }
 }

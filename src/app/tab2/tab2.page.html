@@ -2,9 +2,9 @@
   <ion-toolbar>
     <ion-title>Přidat položku</ion-title>
     <ion-buttons slot="end">
-      <ion-button color="danger" (click)="logout()">
-        <ion-icon slot="start" name="log-out-outline"></ion-icon>
-        Odhlásit
+      <ion-button routerLink="/profile">
+        <ion-icon slot="start" name="person-circle-outline"></ion-icon>
+        Profil
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
@@ -51,8 +51,6 @@
       </ion-input>
     </ion-item>
 
-
-
     <ion-item>
       <ion-select
         label="Umístění"
@@ -65,7 +63,6 @@
       </ion-select>
     </ion-item>
 
-   
     <ion-item>
       <ion-input
         label="Datum spotřeby *"
@@ -76,7 +73,7 @@
       </ion-input>
     </ion-item>
 
-  <ion-item>
+    <ion-item>
       <ion-input
         label="EAN kód"
         labelPlacement="stacked"
@@ -93,7 +90,7 @@
         <ion-icon slot="icon-only" name="search-outline"></ion-icon>
       </ion-button>
     </ion-item>
-  </ion-list> 
+  </ion-list>
 
   <!-- Tlačítko pro uložení do lednice -->
   <ion-button

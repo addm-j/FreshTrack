@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 import { DatePipe } from '@angular/common';
-import type { OnInit, OnDestroy } from '@angular/core';
-import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import type { OnDestroy } from '@angular/core';
+import { Component, effect, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
   IonHeader,
   IonToolbar,
@@ -12,19 +12,20 @@ import {
   IonIcon,
   IonContent,
 } from '@ionic/angular';
-import { signOut, onAuthStateChanged } from 'firebase/auth';
 import type { Unsubscribe } from 'firebase/firestore';
 import { addIcons } from 'ionicons';
 import {
-  logOutOutline,
+  personCircleOutline,
   calendarOutline,
   lockOpenOutline,
   pizzaOutline,
   cartOutline,
   trashBinOutline,
+  locationOutline,
+  cubeOutline,
 } from 'ionicons/icons';
 
-import { auth } from '../firebase.client';
+import { FirebaseAuthService } from '../services/firebase-auth.service';
 import type { FridgeItem } from '../services/fridge.service';
 import { FridgeService } from '../services/fridge.service';
 
@@ -35,6 +36,7 @@ import { FridgeService } from '../services/fridge.service';
   standalone: true,
   imports: [
     DatePipe,
+    RouterLink,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -44,30 +46,28 @@ import { FridgeService } from '../services/fridge.service';
     IonContent,
   ],
 })
-export class Tab1Page implements OnInit, OnDestroy {
+export class Tab1Page implements OnDestroy {
   fridgeService = inject(FridgeService);
-  private router = inject(Router);
+  authService = inject(FirebaseAuthService);
   private unsubscribeFridge?: Unsubscribe;
-  private unsubscribeAuth?: Unsubscribe;
-  userId = '';
 
   constructor() {
     addIcons({
-      logOutOutline,
+      personCircleOutline,
       calendarOutline,
       lockOpenOutline,
       pizzaOutline,
       cartOutline,
       trashBinOutline,
+      locationOutline,
+      cubeOutline,
     });
-  }
 
-  ngOnInit() {
-    this.unsubscribeAuth = onAuthStateChanged(auth, (user) => {
-      if (user) {
-        this.userId = user.uid;
-        this.unsubscribeFridge?.();
-        this.unsubscribeFridge = this.fridgeService.listenToFridge(user.uid);
+    effect(() => {
+      const hid = this.authService.householdId();
+      this.unsubscribeFridge?.();
+      if (hid) {
+        this.unsubscribeFridge = this.fridgeService.listenToFridge(hid);
       }
     });
   }
@@ -85,30 +85,27 @@ export class Tab1Page implements OnInit, OnDestroy {
   }
 
   async openItem(item: FridgeItem) {
-    if (item.id && this.userId) {
-      await this.fridgeService.markAsOpened(this.userId, item.id);
+    const hid = this.authService.householdId();
+    if (item.id && hid) {
+      await this.fridgeService.markAsOpened(hid, item.id);
     }
   }
 
   async addToCart(item: FridgeItem) {
-    if (this.userId) {
-      await this.fridgeService.addToShoppingList(this.userId, item);
+    const hid = this.authService.householdId();
+    if (hid) {
+      await this.fridgeService.addToShoppingList(hid, item);
     }
   }
 
   async removeItem(item: FridgeItem) {
-    if (item.id && this.userId) {
-      await this.fridgeService.deleteItem(this.userId, item.id);
+    const hid = this.authService.householdId();
+    if (item.id && hid) {
+      await this.fridgeService.deleteItem(hid, item.id);
     }
-  }
-
-  async logout() {
-    await signOut(auth);
-    await this.router.navigateByUrl('/login', { replaceUrl: true });
   }
 
   ngOnDestroy() {
     this.unsubscribeFridge?.();
-    this.unsubscribeAuth?.();
   }
 }
