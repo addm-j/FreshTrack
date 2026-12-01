@@ -62,12 +62,22 @@
   <div class="cards-container">
     @for (item of filteredItems(); track item.id) {
       <div class="fridge-card" [class]="getStatusClass(item.expirationDate)">
-        <div class="image-wrapper">
+        <!-- PROKLIK NA DETAIL PŘES OBRÁZEK (jen pokud má položka EAN) -->
+        <div
+          class="image-wrapper"
+          [routerLink]="item.ean ? ['/product-detail', item.ean] : null"
+          [style.cursor]="item.ean ? 'pointer' : 'default'">
           <img [src]="item.imageUrl" [alt]="item.name" />
         </div>
 
         <div class="card-content">
-          <h2 class="title">{{ item.name }}</h2>
+          <!-- PROKLIK NA DETAIL PŘES NÁZEV (jen pokud má položka EAN) -->
+          <h2
+            class="title"
+            [routerLink]="item.ean ? ['/product-detail', item.ean] : null"
+            [style.cursor]="item.ean ? 'pointer' : 'default'">
+            {{ item.name }}
+          </h2>
 
           <div class="meta-badges">
             <span class="badge badge-location">
@@ -94,6 +104,16 @@
           </div>
 
           <div class="action-btns">
+            @if (item.ean) {
+              <ion-button
+                fill="solid"
+                size="small"
+                color="medium"
+                title="Detail produktu"
+                [routerLink]="['/product-detail', item.ean]">
+                <ion-icon slot="icon-only" name="information-circle-outline"></ion-icon>
+              </ion-button>
+            }
             <ion-button fill="solid" size="small" class="btn-open" title="Označit jako otevřené" (click)="openItem(item)">
               <ion-icon slot="icon-only" name="pizza-outline"></ion-icon>
             </ion-button>

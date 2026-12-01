@@ -24,6 +24,12 @@ export const routes: Routes = [
       import('./pages/profile/profile.page').then((m) => m.ProfilePage),
   },
   {
+    path: 'product-detail/:ean',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/productDetail/productDetail.page').then((m) => m.ProductDetailPage),
+  },
+  {
     path: 'tabs',
     canActivate: [authGuard],
     loadChildren: () => import('./tabs/tabs.routes').then((m) => m.routes),

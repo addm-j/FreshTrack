@@ -1,0 +1,53 @@
+.loading-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 48px;
+}
+
+.product-image {
+  width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  background: #fff;
+  padding: 12px;
+}
+
+.badges-container {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+
+  ion-icon {
+    vertical-align: middle;
+  }
+}
+
+.section-title {
+  margin-top: 8px;
+  font-weight: 600;
+
+  &.ingredients-title {
+    margin-top: 20px;
+  }
+}
+
+.calories-value {
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+.sub-item-label {
+  padding-left: 16px;
+}
+
+.ingredients-text {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.empty-state {
+  text-align: center;
+  margin-top: 48px;
+  color: var(--ion-color-medium);
+}

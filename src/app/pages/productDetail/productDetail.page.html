@@ -1,0 +1,107 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/tab1" text="Zpět"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Detail produktu</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  @if (isLoading()) {
+    <div class="loading-container">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+  } @else if (product(); as p) {
+    <ion-card>
+      @if (p.imageUrl) {
+        <img
+          [src]="p.imageUrl"
+          [alt]="p.name"
+          class="product-image"
+        />
+      }
+
+      <ion-card-header>
+        @if (p.brands) {
+          <ion-card-subtitle>{{ p.brands }}</ion-card-subtitle>
+        }
+        <ion-card-title>{{ p.name }}</ion-card-title>
+
+        <div class="badges-container">
+          @if (p.quantity) {
+            <ion-badge color="primary">
+              <ion-icon name="scale-outline"></ion-icon>
+              {{ p.quantity }}
+            </ion-badge>
+          }
+          @if (p.nutriscore) {
+            <ion-badge color="success">Nutri-Score: {{ p.nutriscore }}</ion-badge>
+          }
+          <ion-badge color="medium">
+            <ion-icon name="barcode-outline"></ion-icon>
+            {{ p.ean }}
+          </ion-badge>
+        </div>
+      </ion-card-header>
+
+      <ion-card-content>
+        <h3 class="section-title">Výživové údaje (na 100 g / 100 ml)</h3>
+
+        <ion-list lines="full">
+          <ion-item>
+            <ion-icon slot="start" name="flame-outline" color="warning"></ion-icon>
+            <ion-label>Energetická hodnota</ion-label>
+            <ion-note slot="end" class="calories-value">
+              {{ p.calories !== null ? p.calories + ' kcal' : 'Neuvedeno' }}
+            </ion-note>
+          </ion-item>
+
+          @if (p.proteins !== null) {
+            <ion-item>
+              <ion-label>Bílkoviny</ion-label>
+              <ion-note slot="end">{{ p.proteins }} g</ion-note>
+            </ion-item>
+          }
+
+          @if (p.carbs !== null) {
+            <ion-item>
+              <ion-label>Sacharidy</ion-label>
+              <ion-note slot="end">{{ p.carbs }} g</ion-note>
+            </ion-item>
+          }
+
+          @if (p.sugars !== null) {
+            <ion-item>
+              <ion-label class="sub-item-label">z toho cukry</ion-label>
+              <ion-note slot="end">{{ p.sugars }} g</ion-note>
+            </ion-item>
+          }
+
+          @if (p.fat !== null) {
+            <ion-item>
+              <ion-label>Tuky</ion-label>
+              <ion-note slot="end">{{ p.fat }} g</ion-note>
+            </ion-item>
+          }
+
+          @if (p.salt !== null) {
+            <ion-item>
+              <ion-label>Sůl</ion-label>
+              <ion-note slot="end">{{ p.salt }} g</ion-note>
+            </ion-item>
+          }
+        </ion-list>
+
+        @if (p.ingredients) {
+          <h3 class="section-title ingredients-title">Složení</h3>
+          <p class="ingredients-text">{{ p.ingredients }}</p>
+        }
+      </ion-card-content>
+    </ion-card>
+  } @else {
+    <div class="empty-state">
+      <p>Informace o tomto produktu nebyly v databázi nalezeny.</p>
+    </div>
+  }
+</ion-content>

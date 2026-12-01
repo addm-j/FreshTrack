@@ -70,7 +70,7 @@ export class Tab1Page implements OnDestroy {
   selectedStatus = signal<string>('all'); // 'all' | 'ok' | 'warning' | 'expired' | 'opened'
   selectedLocation = signal<string>('all');
 
-  // Automaticky vytáhne unikátní umístění z aktuálních položek (např. Lednice, Mrazák, Spíž)
+  // Automaticky vytáhne unikátní umístění z aktuálních položek 
   availableLocations = computed(() => {
     const locations = this.fridgeService.items()
       .map((item) => item.location)

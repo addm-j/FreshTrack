@@ -3,10 +3,17 @@ import { Injectable } from '@angular/core';
 export interface OpenFoodProduct {
   ean: string;
   name: string;
+  brands: string;
   imageUrl: string;
-  quantity:string;
-  calories:string;
-
+  quantity: string;
+  nutriscore: string;
+  ingredients: string;
+  calories: number | null;
+  proteins: number | null;
+  carbs: number | null;
+  sugars: number | null;
+  fat: number | null;
+  salt: number | null;
 }
 
 @Injectable({
@@ -20,29 +27,50 @@ export class OpenFoodService {
     if (!cleanEan) return null;
 
     try {
-      const response = await fetch(
-        `${this.baseUrl}/${cleanEan}.json?fields=product_name,product_name_cs,quantity,image_front_url,image_url`
-      );
+      // DŮLEŽITÉ: V fields musí být 'nutriments', jinak API nevrátí kalorie!
+      const fields = [
+        'product_name',
+        'product_name_cs',
+        'brands',
+        'quantity',
+        'product_quantity',
+        'product_quantity_unit',
+        'image_front_url',
+        'image_url',
+        'nutriscore_grade',
+        'ingredients_text_cs',
+        'ingredients_text',
+        'nutriments',
+      ].join(',');
 
+      const response = await fetch(`${this.baseUrl}/${cleanEan}.json?fields=${fields}`);
       if (!response.ok) return null;
 
       const data = await response.json();
       if (data.status !== 1 || !data.product) {
-        return null; // Produkt nebyl v databázi nalezen
+        return null;
       }
 
       const p = data.product;
-const n = p.nutriments || {};
+      const n = p.nutriments || {};
 
-    return {
-      ean: cleanEan,
-      name: p.product_name_cs || p.product_name || 'Neznámý produkt',
-      imageUrl: p.image_front_url || p.image_url || '',
-      // Gramáž / objem balení (např. "500 g", "1 l")
-      quantity: p.quantity || (p.product_quantity ? `${p.product_quantity} ${p.product_quantity_unit || ''}`.trim() : ''),
-      // Kalorie (kcal na 100 g / 100 ml)
-      calories: n['energy-kcal_100g'] ?? n['energy-kcal'] ?? null,
-    };
+      return {
+        ean: cleanEan,
+        name: p.product_name_cs || p.product_name || 'Neznámý produkt',
+        brands: p.brands || '',
+        imageUrl: p.image_front_url || p.image_url || '',
+        quantity:
+          p.quantity ||
+          (p.product_quantity ? `${p.product_quantity} ${p.product_quantity_unit || ''}`.trim() : ''),
+        nutriscore: p.nutriscore_grade ? p.nutriscore_grade.toUpperCase() : '',
+        ingredients: p.ingredients_text_cs || p.ingredients_text || '',
+        calories: n['energy-kcal_100g'] ?? n['energy-kcal'] ?? null,
+        proteins: n.proteins_100g ?? null,
+        carbs: n.carbohydrates_100g ?? null,
+        sugars: n.sugars_100g ?? null,
+        fat: n.fat_100g ?? null,
+        salt: n.salt_100g ?? null,
+      };
     } catch (error) {
       console.error('Chyba při komunikaci s OpenFoodFacts:', error);
       return null;
