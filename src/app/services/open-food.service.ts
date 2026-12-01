@@ -53,27 +53,38 @@ export class OpenFoodService {
 
       const p = data.product;
       const n = p.nutriments || {};
-
-      return {
-        ean: cleanEan,
-        name: p.product_name_cs || p.product_name || 'Neznámý produkt',
-        brands: p.brands || '',
-        imageUrl: p.image_front_url || p.image_url || '',
-        quantity:
-          p.quantity ||
-          (p.product_quantity ? `${p.product_quantity} ${p.product_quantity_unit || ''}`.trim() : ''),
-        nutriscore: p.nutriscore_grade ? p.nutriscore_grade.toUpperCase() : '',
-        ingredients: p.ingredients_text_cs || p.ingredients_text || '',
-        calories: n['energy-kcal_100g'] ?? n['energy-kcal'] ?? null,
-        proteins: n.proteins_100g ?? null,
-        carbs: n.carbohydrates_100g ?? null,
-        sugars: n.sugars_100g ?? null,
-        fat: n.fat_100g ?? null,
-        salt: n.salt_100g ?? null,
-      };
+return {
+  ean: cleanEan,
+  name: p.product_name_cs || p.product_name || 'Neznámý produkt',
+  brands: p.brands || '',
+  imageUrl: p.image_front_url || p.image_url || '',
+  quantity:
+    p.quantity ||
+    (p.product_quantity ? `${p.product_quantity} ${p.product_quantity_unit || ''}`.trim() : ''),
+  nutriscore: p.nutriscore_grade ? p.nutriscore_grade.toUpperCase() : '',
+  ingredients: p.ingredients_text_cs || p.ingredients_text || '',
+  
+  // Kalorie zaokrouhlené na celé číslo (0 desetinných míst)
+  calories: this.roundVal(n['energy-kcal_100g'] ?? n['energy-kcal'], 0),
+  
+  // Makra a sůl zaokrouhlené na 1 desetinné místo
+  proteins: this.roundVal(n.proteins_100g, 1),
+  carbs: this.roundVal(n.carbohydrates_100g, 1),
+  sugars: this.roundVal(n.sugars_100g, 1),
+  fat: this.roundVal(n.fat_100g, 1),
+  salt: this.roundVal(n.salt_100g, 1),
+};
     } catch (error) {
       console.error('Chyba při komunikaci s OpenFoodFacts:', error);
       return null;
     }
   }
+  // Pomocná metoda pro bezpečné zaokrouhlení (decimals = počet desetinných míst)
+private roundVal(val: unknown, decimals: number = 1): number | null {
+  if (val === null || val === undefined || val === '') return null;
+  const num = Number(val);
+  if (isNaN(num)) return null;
+  const factor = Math.pow(10, decimals);
+  return Math.round(num * factor) / factor;
+}
 }
