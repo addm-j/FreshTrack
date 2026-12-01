@@ -2,26 +2,26 @@ import { ChangeDetectorRef, Component, NgZone, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
-  IonContent,
+  IonButton,
   IonCard,
   IonCardContent,
+  IonContent,
+  IonIcon,
+  IonInput,
+  IonLabel,
   IonSegment,
   IonSegmentButton,
-  IonLabel,
-  IonInput,
-  IonButton,
-  IonIcon,
-  IonText,
   IonSpinner,
+  IonText,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
-  leafOutline,
-  eyeOutline,
   eyeOffOutline,
-  personOutline,
-  arrowForwardOutline,
+  eyeOutline,
+  leafOutline,
+  personOutline,  
   alertCircleOutline,
+  arrowForwardOutline,
 } from 'ionicons/icons';
 
 import { FirebaseAuthService } from '../../services/firebase-auth.service';
@@ -108,7 +108,11 @@ export class LoginPage {
       if (this.authMode === 'login') {
         await this.authService.login(trimmedEmail, this.password);
       } else {
-        await this.authService.register(trimmedEmail, this.password);
+        await this.authService.register(
+          trimmedEmail,
+          this.password,
+          this.householdCode
+        );
       }
       await this.ngZone.run(() =>
         this.router.navigateByUrl('/tabs/tab1', { replaceUrl: true })

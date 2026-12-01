@@ -3,6 +3,7 @@ import type { User } from 'firebase/auth';
 import {
   EmailAuthProvider,
   createUserWithEmailAndPassword,
+  deleteUser,
   linkWithCredential,
   onAuthStateChanged,
   signInAnonymously,
@@ -47,6 +48,7 @@ export class FirebaseAuthService {
 
   private authInitialized: Promise<User | null>;
   private unsubscribeCreatedHouseholds?: Unsubscribe;
+  private registrationPromise: Promise<void> | null = null;
 
   constructor() {
     this.authInitialized = new Promise((resolve) => {
@@ -57,7 +59,9 @@ export class FirebaseAuthService {
         this.userEmail.set(user?.email || '');
         this.unsubscribeCreatedHouseholds?.();
 
-        if (user) {
+        if (this.registrationPromise) {
+          await this.registrationPromise;
+        } else if (user) {
           try {
             await this.loadOrCreateHousehold(user);
             this.listenToCreatedHouseholds(user.uid);
@@ -325,11 +329,68 @@ export class FirebaseAuthService {
     return credential.user;
   }
 
-  async register(email: string, password: string): Promise<User> {
-    const credential = await this.withTimeout(
-      createUserWithEmailAndPassword(auth, email.trim(), password)
-    );
-    return credential.user;
+  async register(
+    email: string,
+    password: string,
+    rawHouseholdCode = ''
+  ): Promise<User> {
+    const cleanCode = rawHouseholdCode.trim().toUpperCase();
+    let resolveRegistration!: () => void;
+    this.registrationPromise = new Promise<void>((resolve) => {
+      resolveRegistration = resolve;
+    });
+
+    try {
+      const credential = await this.withTimeout(
+        createUserWithEmailAndPassword(auth, email.trim(), password)
+      );
+      const user = credential.user;
+
+      if (cleanCode) {
+        const targetRef = doc(db, 'households', cleanCode);
+        const targetSnap = await getDoc(targetRef);
+
+        if (!targetSnap.exists()) {
+          await deleteUser(user).catch(() => {});
+          throw new Error(
+            'Domácnost s tímto kódem neexistuje. Zkontrolujte kód nebo pole nechte prázdné.'
+          );
+        }
+
+        await updateDoc(targetRef, { members: arrayUnion(user.uid) });
+        await setDoc(
+          doc(db, 'users', user.uid),
+          {
+            uid: user.uid,
+            email: user.email || email.trim(),
+            isAnonymous: false,
+            householdId: cleanCode,
+            updatedAt: Timestamp.now(),
+          },
+          { merge: true }
+        );
+
+        const currentMembers: string[] = Array.isArray(
+          targetSnap.data()['members']
+        )
+          ? targetSnap.data()['members']
+          : [];
+        const nextCount = currentMembers.includes(user.uid)
+          ? currentMembers.length
+          : currentMembers.length + 1;
+
+        this.membersCount.set(nextCount);
+        this.householdId.set(cleanCode);
+      } else {
+        await this.loadOrCreateHousehold(user);
+      }
+
+      this.listenToCreatedHouseholds(user.uid);
+      return user;
+    } finally {
+      this.registrationPromise = null;
+      resolveRegistration();
+    }
   }
 
   async loginAsGuest(): Promise<User> {
@@ -344,6 +405,9 @@ export class FirebaseAuthService {
 
   mapAuthError(error: unknown): string {
     console.error('Firebase auth chyba:', error);
+    if (error instanceof Error && !('code' in error) && error.message) {
+      return error.message;
+    }
     const code = (error as { code?: string })?.code ?? '';
     switch (code) {
       case 'auth/invalid-credential':
