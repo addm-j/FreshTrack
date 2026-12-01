@@ -8,6 +8,15 @@
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
+
+  <!-- VYHLEDÁVÁNÍ PODLE NÁZVU -->
+  <ion-toolbar>
+    <ion-searchbar
+      placeholder="Hledat potravinu..."
+      [debounce]="250"
+      (ionInput)="onSearchChange($event)">
+    </ion-searchbar>
+  </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
@@ -17,8 +26,41 @@
     </ion-toolbar>
   </ion-header>
 
-<div class="cards-container">
-    @for (item of fridgeService.items(); track item.id) {
+  <!-- FILTRY: STAV A UMÍSTĚNÍ -->
+  <div class="filters-bar" style="padding: 8px 16px;">
+    <ion-segment [value]="selectedStatus()" (ionChange)="onStatusChange($event)" scrollable="true">
+      <ion-segment-button value="all">
+        <ion-label>Vše</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="warning">
+        <ion-label>Brzy projde</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="expired">
+        <ion-label>Prošlé</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="opened">
+        <ion-label>Otevřené</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    @if (availableLocations().length > 0) {
+      <ion-select
+        label="Umístění:"
+        interface="popover"
+        [value]="selectedLocation()"
+        (ionChange)="onLocationChange($event)"
+        style="margin-top: 8px;">
+        <ion-select-option value="all">Všechna umístění</ion-select-option>
+        @for (loc of availableLocations(); track loc) {
+          <ion-select-option [value]="loc">{{ loc }}</ion-select-option>
+        }
+      </ion-select>
+    }
+  </div>
+
+  <!-- SEZNAM VYFILTROVANÝCH POLOŽEK -->
+  <div class="cards-container">
+    @for (item of filteredItems(); track item.id) {
       <div class="fridge-card" [class]="getStatusClass(item.expirationDate)">
         <div class="image-wrapper">
           <img [src]="item.imageUrl" [alt]="item.name" />
@@ -64,6 +106,10 @@
           </div>
         </div>
       </div>
+    } @empty {
+      <p style="text-align: center; color: var(--ion-color-medium); margin-top: 32px;">
+        Žádné položky neodpovídají vybranému filtru.
+      </p>
     }
   </div>
 </ion-content>
