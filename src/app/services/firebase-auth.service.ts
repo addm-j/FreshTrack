@@ -1,49 +1,73 @@
 import { Injectable, signal } from '@angular/core';
 import type { User } from 'firebase/auth';
 import {
+  EmailAuthProvider,
   createUserWithEmailAndPassword,
+  linkWithCredential,
   onAuthStateChanged,
   signInAnonymously,
   signInWithEmailAndPassword,
   signOut,
 } from 'firebase/auth';
+import type { Unsubscribe } from 'firebase/firestore';
 import {
   Timestamp,
   arrayRemove,
   arrayUnion,
+  collection,
+  deleteDoc,
   doc,
   getDoc,
+  getDocs,
+  onSnapshot,
+  query,
   setDoc,
   updateDoc,
+  where,
 } from 'firebase/firestore';
 
 import { auth, db } from '../firebase.client';
+
+export interface CreatedHousehold {
+  code: string;
+  createdAt: Date;
+  membersCount: number;
+}
 
 @Injectable({
   providedIn: 'root',
 })
 export class FirebaseAuthService {
   readonly currentUser = signal<User | null>(null);
+  readonly isAnonymous = signal<boolean>(false);
+  readonly userEmail = signal<string>('');
   readonly householdId = signal<string>('');
   readonly membersCount = signal<number>(1);
+  readonly createdHouseholds = signal<CreatedHousehold[]>([]);
 
   private authInitialized: Promise<User | null>;
+  private unsubscribeCreatedHouseholds?: Unsubscribe;
 
   constructor() {
     this.authInitialized = new Promise((resolve) => {
       let isFirstEmission = true;
       onAuthStateChanged(auth, async (user) => {
         this.currentUser.set(user);
+        this.isAnonymous.set(!!user?.isAnonymous);
+        this.userEmail.set(user?.email || '');
+        this.unsubscribeCreatedHouseholds?.();
 
         if (user) {
           try {
             await this.loadOrCreateHousehold(user);
+            this.listenToCreatedHouseholds(user.uid);
           } catch (error) {
             console.error('Chyba při načítání domácnosti:', error);
           }
         } else {
           this.householdId.set('');
           this.membersCount.set(1);
+          this.createdHouseholds.set([]);
         }
 
         if (isFirstEmission) {
@@ -76,6 +100,33 @@ export class FirebaseAuthService {
       members: [uid],
     });
     return code;
+  }
+
+  private listenToCreatedHouseholds(uid: string): void {
+    const q = query(
+      collection(db, 'households'),
+      where('createdBy', '==', uid)
+    );
+
+    this.unsubscribeCreatedHouseholds = onSnapshot(q, (snapshot) => {
+      const list: CreatedHousehold[] = snapshot.docs
+        .map((d) => {
+          const raw = d.data();
+          const createdAt =
+            raw['createdAt'] instanceof Timestamp
+              ? raw['createdAt'].toDate()
+              : new Date();
+          const members = raw['members'];
+          return {
+            code: String(raw['code'] || d.id),
+            createdAt,
+            membersCount: Array.isArray(members) ? members.length : 1,
+          };
+        })
+        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+
+      this.createdHouseholds.set(list);
+    });
   }
 
   private async loadOrCreateHousehold(user: User): Promise<void> {
@@ -136,7 +187,7 @@ export class FirebaseAuthService {
     }
 
     const previousCode = this.householdId();
-    if (previousCode) {
+    if (previousCode && previousCode !== code) {
       await updateDoc(doc(db, 'households', previousCode), {
         members: arrayRemove(user.uid),
       }).catch(() => {});
@@ -149,8 +200,14 @@ export class FirebaseAuthService {
       { merge: true }
     );
 
-    const members = targetSnap.data()['members'];
-    this.membersCount.set(Array.isArray(members) ? members.length + 1 : 1);
+    const currentMembers: string[] = Array.isArray(targetSnap.data()['members'])
+      ? targetSnap.data()['members']
+      : [];
+    const nextCount = currentMembers.includes(user.uid)
+      ? currentMembers.length
+      : currentMembers.length + 1;
+
+    this.membersCount.set(nextCount);
     this.householdId.set(code);
   }
 
@@ -174,6 +231,73 @@ export class FirebaseAuthService {
 
     this.membersCount.set(1);
     this.householdId.set(newCode);
+  }
+
+  async deleteHousehold(code: string): Promise<void> {
+    const user = auth.currentUser;
+    if (!user || !code) return;
+
+    const householdRef = doc(db, 'households', code);
+    const snap = await getDoc(householdRef);
+    if (!snap.exists()) return;
+
+    if (snap.data()['createdBy'] !== user.uid) {
+      throw new Error('Smazat můžete pouze domácnost, kterou jste sami vytvořili.');
+    }
+
+    const wasActive = this.householdId() === code;
+
+    for (const sub of ['fridge', 'shoppingList']) {
+      const subSnap = await getDocs(
+        collection(db, `households/${code}/${sub}`)
+      );
+      await Promise.all(subSnap.docs.map((d) => deleteDoc(d.ref)));
+    }
+
+    await deleteDoc(householdRef);
+
+    if (wasActive) {
+      const remaining = this.createdHouseholds().filter((h) => h.code !== code);
+      if (remaining.length > 0) {
+        await this.joinHousehold(remaining[0].code);
+      } else {
+        const newCode = await this.createHouseholdDoc(user.uid);
+        await setDoc(
+          doc(db, 'users', user.uid),
+          { householdId: newCode, updatedAt: Timestamp.now() },
+          { merge: true }
+        );
+        this.membersCount.set(1);
+        this.householdId.set(newCode);
+      }
+    }
+  }
+
+  async upgradeGuestAccount(email: string, password: string): Promise<User> {
+    const user = auth.currentUser;
+    if (!user || !user.isAnonymous) {
+      throw new Error('Tento účet je již registrovaný.');
+    }
+
+    const trimmedEmail = email.trim();
+    const credential = EmailAuthProvider.credential(trimmedEmail, password);
+    const result = await this.withTimeout(linkWithCredential(user, credential));
+
+    await setDoc(
+      doc(db, 'users', result.user.uid),
+      {
+        email: trimmedEmail,
+        isAnonymous: false,
+        updatedAt: Timestamp.now(),
+      },
+      { merge: true }
+    );
+
+    this.currentUser.set(result.user);
+    this.isAnonymous.set(false);
+    this.userEmail.set(result.user.email || trimmedEmail);
+
+    return result.user;
   }
 
   private withTimeout<T>(promise: Promise<T>, timeoutMs = 10000): Promise<T> {
@@ -214,6 +338,7 @@ export class FirebaseAuthService {
   }
 
   async logout(): Promise<void> {
+    this.unsubscribeCreatedHouseholds?.();
     await signOut(auth);
   }
 
@@ -230,6 +355,7 @@ export class FirebaseAuthService {
       case 'auth/timeout':
         return 'Přihlášení trvalo příliš dlouho (10 s). Zkontrolujte připojení k internetu.';
       case 'auth/email-already-in-use':
+      case 'auth/credential-already-in-use':
         return 'Účet s tímto e-mailem již existuje.';
       case 'auth/weak-password':
         return 'Heslo je příliš slabé (zadejte alespoň 6 znaků).';
@@ -241,7 +367,7 @@ export class FirebaseAuthService {
       case 'auth/admin-restricted-operation':
         return 'Tento způsob přihlášení není ve Firebase Console povolen.';
       default:
-        return 'Přihlášení se nezdařilo. Zkuste to prosím znovu.';
+        return 'Operace se nezdařila. Zkuste to prosím znovu.';
     }
   }
 }

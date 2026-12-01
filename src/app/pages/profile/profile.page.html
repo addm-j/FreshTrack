@@ -17,25 +17,98 @@
       </div>
     </ion-card-header>
     <ion-card-content>
-      @if (authService.currentUser(); as user) {
+      @if (authService.currentUser()) {
         <div class="account-info">
           <p class="account-email">
-            {{ user.isAnonymous ? 'Anonymní účet (Host)' : user.email }}
+            {{ authService.isAnonymous() ? 'Anonymní účet (Host)' : authService.userEmail() }}
           </p>
-          <ion-badge [color]="user.isAnonymous ? 'warning' : 'success'">
-            {{ user.isAnonymous ? 'Režim hosta' : 'Registrovaný účet' }}
+          <ion-badge [color]="authService.isAnonymous() ? 'warning' : 'success'">
+            {{ authService.isAnonymous() ? 'Režim hosta' : 'Registrovaný účet' }}
           </ion-badge>
         </div>
-        @if (user.isAnonymous) {
+        @if (authService.isAnonymous()) {
           <ion-text color="medium">
             <p class="helper-note">
-              V režimu hosta jsou data vázána na toto zařízení. Pokud se odhlásíte, přístup k tomuto účtu zanikne.
+              V režimu hosta je účet vázán na aktuální relaci. Pokud se odhlásíte bez převodu na e-mail, přístup k účtu bude ztracen.
             </p>
           </ion-text>
         }
       }
     </ion-card-content>
   </ion-card>
+
+  <!-- Převod účtu hosta na trvalý účet (zobrazí se jen hostovi) -->
+  @if (authService.isAnonymous()) {
+    <ion-card class="profile-card upgrade-card">
+      <ion-card-header>
+        <div class="card-title-row">
+          <ion-icon name="shield-checkmark-outline" color="primary"></ion-icon>
+          <ion-card-title>Uložit účet trvale</ion-card-title>
+        </div>
+      </ion-card-header>
+      <ion-card-content>
+        <p class="section-desc">
+          Převeďte svůj účet hosta na klasický účet s e-mailem a heslem. Zůstane vám aktuální domácnost i všechny uložené potraviny.
+        </p>
+
+        @if (upgradeError) {
+          <div class="status-banner error upgrade-error">
+            <ion-icon name="alert-circle-outline"></ion-icon>
+            <span>{{ upgradeError }}</span>
+          </div>
+        }
+
+        <div class="upgrade-form">
+          <ion-input
+            type="email"
+            label="E-mailová adresa"
+            labelPlacement="stacked"
+            fill="outline"
+            placeholder="vas@email.cz"
+            [(ngModel)]="upgradeEmail"
+            [disabled]="isUpgrading">
+          </ion-input>
+
+          <div class="password-field">
+            <ion-input
+              [type]="showUpgradePassword ? 'text' : 'password'"
+              label="Nové heslo (min. 6 znaků)"
+              labelPlacement="stacked"
+              fill="outline"
+              placeholder="Zadejte heslo"
+              [(ngModel)]="upgradePassword"
+              [disabled]="isUpgrading">
+            </ion-input>
+            <ion-button
+              fill="clear"
+              color="medium"
+              class="eye-btn"
+              type="button"
+              (click)="showUpgradePassword = !showUpgradePassword">
+              <ion-icon
+                slot="icon-only"
+                [name]="showUpgradePassword ? 'eye-off-outline' : 'eye-outline'">
+              </ion-icon>
+            </ion-button>
+          </div>
+
+          <ion-button
+            expand="block"
+            color="primary"
+            class="upgrade-btn"
+            (click)="upgradeGuestAccount()"
+            [disabled]="isUpgrading || !upgradeEmail.trim() || !upgradePassword">
+            @if (isUpgrading) {
+              <ion-spinner name="crescent"></ion-spinner>
+            } @else {
+              <ion-icon slot="start" name="shield-checkmark-outline"></ion-icon>
+              Převést na trvalý účet
+            }
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  }
 
   <!-- Sdílená domácnost -->
   <ion-card class="profile-card">
@@ -120,6 +193,73 @@
           <ion-icon slot="start" name="add-circle-outline"></ion-icon>
           Vytvořit novou vlastní domácnost
         </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Seznam domácností vytvořených uživatelem -->
+  <ion-card class="profile-card">
+    <ion-card-header>
+      <div class="card-title-row">
+        <ion-icon name="layers-outline" color="primary"></ion-icon>
+        <ion-card-title>Moje vytvořené domácnosti</ion-card-title>
+      </div>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="created-list">
+        @for (item of authService.createdHouseholds(); track item.code) {
+          <div
+            class="created-item"
+            [class.is-active]="item.code === authService.householdId()">
+            <div class="created-info">
+              <div class="created-top">
+                <span class="created-code">{{ item.code }}</span>
+                @if (item.code === authService.householdId()) {
+                  <ion-badge color="success">Aktivní</ion-badge>
+                }
+              </div>
+              <span class="created-meta">
+                Vytvořeno: {{ item.createdAt | date:'dd. MM. yyyy HH:mm' }} •
+                {{ item.membersCount }} {{ item.membersCount === 1 ? 'člen' : 'členové' }}
+              </span>
+            </div>
+
+            <div class="created-actions">
+              @if (item.code !== authService.householdId()) {
+                <ion-button
+                  fill="solid"
+                  color="secondary"
+                  class="square-mini-btn"
+                  title="Přepnout na tuto domácnost"
+                  [disabled]="isBusy"
+                  (click)="switchHousehold(item.code)">
+                  <ion-icon slot="icon-only" name="swap-horizontal-outline"></ion-icon>
+                </ion-button>
+              }
+
+              <ion-button
+                fill="solid"
+                color="primary"
+                class="square-mini-btn"
+                title="Kopírovat kód"
+                (click)="copyHouseholdCode(item.code)">
+                <ion-icon slot="icon-only" name="copy-outline"></ion-icon>
+              </ion-button>
+
+              <ion-button
+                fill="solid"
+                color="danger"
+                class="square-mini-btn"
+                title="Smazat domácnost"
+                [disabled]="isBusy"
+                (click)="confirmDeleteHousehold(item.code)">
+                <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+              </ion-button>
+            </div>
+          </div>
+        } @empty {
+          <p class="empty-created">Zatím jste nevytvořili žádnou domácnost.</p>
+        }
       </div>
     </ion-card-content>
   </ion-card>
