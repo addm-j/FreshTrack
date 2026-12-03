@@ -9,7 +9,7 @@
     </ion-buttons>
   </ion-toolbar>
 
-  <!-- VYHLEDÁVÁNÍ PODLE NÁZVU -->
+  <!-- Vyhledávání podle názvu -->
   <ion-toolbar>
     <ion-searchbar
       placeholder="Hledat potravinu..."
@@ -26,7 +26,7 @@
     </ion-toolbar>
   </ion-header>
 
-  <!-- FILTRY: STAV A UMÍSTĚNÍ -->
+  <!-- Filtry -->
   <div class="filters-bar" style="padding: 8px 16px;">
     <ion-segment [value]="selectedStatus()" (ionChange)="onStatusChange($event)" scrollable="true">
       <ion-segment-button value="all">
@@ -58,11 +58,10 @@
     }
   </div>
 
-  <!-- SEZNAM VYFILTROVANÝCH POLOŽEK -->
+  <!-- Seznam vyfiltrovaných položek -->
   <div class="cards-container">
     @for (item of filteredItems(); track item.id) {
       <div class="fridge-card" [class]="getStatusClass(item.expirationDate)">
-        <!-- PROKLIK NA DETAIL PŘES OBRÁZEK (jen pokud má položka EAN) -->
         <div
           class="image-wrapper"
           [routerLink]="item.ean ? ['/product-detail', item.ean] : null"
@@ -71,7 +70,6 @@
         </div>
 
         <div class="card-content">
-          <!-- PROKLIK NA DETAIL PŘES NÁZEV (jen pokud má položka EAN) -->
           <h2
             class="title"
             [routerLink]="item.ean ? ['/product-detail', item.ean] : null"
@@ -103,6 +101,7 @@
             }
           </div>
 
+          <!-- Akční tlačítka -->
           <div class="action-btns">
             @if (item.ean) {
               <ion-button

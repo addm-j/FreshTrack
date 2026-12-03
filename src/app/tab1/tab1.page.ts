@@ -11,7 +11,7 @@ import {
   IonButton,
   IonIcon,
   IonContent,
-  IonSearchbar, // <--- NOVÉ KOMPONENTY PRO FILTR
+  IonSearchbar,
   IonSegment,
   IonSegmentButton,
   IonLabel,
@@ -30,6 +30,7 @@ import {
   trashBinOutline,
   locationOutline,
   cubeOutline,
+  informationCircleOutline,
 } from 'ionicons/icons';
 
 import { FirebaseAuthService } from '../services/firebase-auth.service';
@@ -51,12 +52,13 @@ import { FridgeService } from '../services/fridge.service';
     IonButton,
     IonIcon,
     IonContent,
-    IonSearchbar, // <--- NEZAPOMEŇ PŘIDAT DO IMPORTS
+    IonSearchbar,
     IonSegment,
     IonSegmentButton,
     IonLabel,
     IonSelect,
     IonSelectOption,
+    IonSearchbar,
   ],
 })
 export class Tab1Page implements OnDestroy {
@@ -114,6 +116,7 @@ export class Tab1Page implements OnDestroy {
       trashBinOutline,
       locationOutline,
       cubeOutline,
+      informationCircleOutline,
     });
 
     effect(() => {
