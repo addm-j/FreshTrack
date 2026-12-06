@@ -129,7 +129,7 @@ export class Tab2Page {
           this.lookupStatus = {
             type: 'warning',
             message:
-              'Produkt nebyl v databázi nalezen. Zadejte název ručně – pro příště se uloží.',
+              'Produkt nebyl v databázi nalezen. Zadejte název ručně.',
           };
         }
         this.isSearching = false;

@@ -82,10 +82,12 @@
               <ion-icon name="location-outline"></ion-icon>
               {{ item.location }}
             </span>
-            <span class="badge badge-amount">
-              <ion-icon name="cube-outline"></ion-icon>
-              {{ item.amount }}
-            </span>
+            @if (item.amount?.toString()?.trim()) {
+              <span class="badge badge-amount">
+                <ion-icon name="cube-outline"></ion-icon>
+                {{ item.amount }}
+              </span>
+            }
           </div>
 
           <div class="dates">
