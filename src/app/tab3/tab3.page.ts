@@ -114,30 +114,56 @@ export class Tab3Page implements OnDestroy {
     }
   }
 
-async removeItem(item: ShoppingItem) {
-  const hid = this.authService.householdId();
-  if (item.id && hid) {
+  async removeItem(item: ShoppingItem) {
+    const hid = this.authService.householdId();
+    if (item.id && hid) {
+      const alert = await this.alertCtrl.create({
+        header: 'Smazat položku?',
+        message: `Opravdu chcete odstranit "${item.name}" z nákupního seznamu?`,
+        buttons: [
+          {
+            text: 'Zrušit',
+            role: 'cancel',
+          },
+          {
+            text: 'Smazat',
+            role: 'destructive',
+            handler: async () => {
+              await this.shoppingListService.deleteItem(hid, item.id!);
+            },
+          },
+        ],
+      });
+
+      await alert.present(); 
+    }
+  }
+
+  async removeAllItems() {
+    const hid = this.authService.householdId();
+    const count = this.shoppingListService.items().length;
+    if (!hid || count === 0) return;
+
     const alert = await this.alertCtrl.create({
-      header: 'Smazat položku?',
-      message: `Opravdu chcete odstranit "${item.name}" z nákupního seznamu?`,
+      header: 'Smazat celý seznam?',
+      message: `Opravdu chcete odstranit všechny položky (${count}) z nákupního seznamu?`,
       buttons: [
         {
           text: 'Zrušit',
           role: 'cancel',
         },
         {
-          text: 'Smazat',
+          text: 'Smazat vše',
           role: 'destructive',
           handler: async () => {
-            await this.shoppingListService.deleteItem(hid, item.id!);
+            await this.shoppingListService.deleteAllItems(hid);
           },
         },
       ],
     });
 
-    await alert.present(); 
+    await alert.present();
   }
-}
 
   ngOnDestroy() {
     this.unsubscribeList?.();

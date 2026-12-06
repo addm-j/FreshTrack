@@ -38,6 +38,22 @@
     </ion-item>
   </div>
 
+  <div class="list-header">
+    <span class="list-title">
+      Položky v seznamu ({{ shoppingListService.items().length }})
+    </span>
+
+    <ion-button
+      fill="solid"
+      color="danger"
+      class="square-action-btn"
+      title="Smazat všechny položky"
+      [disabled]="shoppingListService.items().length === 0"
+      (click)="removeAllItems()">
+      <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+    </ion-button>
+  </div>
+
   <ion-list>
     @for (item of shoppingListService.items(); track item.id) {
       <ion-item

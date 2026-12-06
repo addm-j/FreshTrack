@@ -107,4 +107,10 @@ export class ShoppingListService {
     const docRef = doc(db, `households/${householdId}/shoppingList/${itemId}`);
     await deleteDoc(docRef);
   }
+
+  async deleteAllItems(householdId: string) {
+    const listRef = collection(db, `households/${householdId}/shoppingList`);
+    const snapshot = await getDocs(listRef);
+    await Promise.all(snapshot.docs.map((d) => deleteDoc(d.ref)));
+  }
 }
