@@ -1,27 +1,30 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
 import {
-  IonHeader,
-  IonToolbar,
-  IonTitle,
-  IonContent,
   IonButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
   IonIcon,
-  IonList,
-  IonItem,
   IonInput,
+  IonItem,
+  IonList,
   IonSelect,
   IonSelectOption,
-  IonButtons,
+  IonSpinner,
+  IonTitle,
+  IonToolbar,
 } from '@ionic/angular';
-import { collection, addDoc, Timestamp } from 'firebase/firestore';
+import { Timestamp, addDoc, collection } from 'firebase/firestore';
 import { addIcons } from 'ionicons';
 import {
+  alertCircleOutline,
   barcodeOutline,
   cartOutline,
+  checkmarkCircleOutline,
   personCircleOutline,
   saveOutline,
   searchOutline,
@@ -52,6 +55,7 @@ import { ShoppingListService } from '../services/shopping-list.service';
     IonSelect,
     IonSelectOption,
     IonButtons,
+    IonSpinner,
   ],
 })
 export class Tab2Page {
@@ -59,6 +63,8 @@ export class Tab2Page {
   private openFoodService = inject(OpenFoodService);
   private shoppingListService = inject(ShoppingListService);
   private router = inject(Router);
+  private ngZone = inject(NgZone);
+  private cdr = inject(ChangeDetectorRef);
 
   name = '';
   location = 'Lednice';
@@ -67,6 +73,9 @@ export class Tab2Page {
   ean = '';
   amount = '1';
 
+  isSearching = false;
+  lookupStatus: { type: 'success' | 'warning'; message: string } | null = null;
+
   constructor() {
     addIcons({
       barcodeOutline,
@@ -74,6 +83,8 @@ export class Tab2Page {
       personCircleOutline,
       saveOutline,
       searchOutline,
+      checkmarkCircleOutline,
+      alertCircleOutline,
     });
   }
 
@@ -81,21 +92,58 @@ export class Tab2Page {
     try {
       const { barcodes } = await BarcodeScanner.scan();
       if (barcodes.length > 0 && barcodes[0].rawValue) {
-        await this.onBarcodeScanned(barcodes[0].rawValue);
+        const scannedCode = barcodes[0].rawValue.trim();
+        await this.ngZone.run(() => this.onBarcodeScanned(scannedCode));
       }
     } catch (error) {
       console.error('Chyba skenování:', error);
     }
   }
 
-  async onBarcodeScanned(ean: string) {
-    this.ean = ean;
-    const product = await this.openFoodService.getProductByEan(ean);
+  async onBarcodeScanned(rawEan?: string) {
+    const cleanEan = (rawEan ?? this.ean).trim();
+    if (!cleanEan || this.isSearching) return;
 
-    if (product) {
-      this.name = product.name;
-      this.imageUrl = product.imageUrl;
-      this.amount = product.quantity;
+    this.ngZone.run(() => {
+      this.ean = cleanEan;
+      this.isSearching = true;
+      this.lookupStatus = null;
+      this.cdr.detectChanges();
+    });
+
+    try {
+      const product = await this.openFoodService.getProductByEan(cleanEan);
+
+      this.ngZone.run(() => {
+        if (product) {
+          this.name = product.name;
+          this.imageUrl = product.imageUrl;
+          if (product.quantity) {
+            this.amount = product.quantity;
+          }
+          this.lookupStatus = {
+            type: 'success',
+            message: `Produkt nalezen: ${product.name}`,
+          };
+        } else {
+          this.lookupStatus = {
+            type: 'warning',
+            message:
+              'Produkt nebyl v databázi nalezen. Zadejte název ručně – pro příště se uloží.',
+          };
+        }
+        this.isSearching = false;
+        this.cdr.detectChanges();
+      });
+    } catch {
+      this.ngZone.run(() => {
+        this.isSearching = false;
+        this.lookupStatus = {
+          type: 'warning',
+          message: 'Nepodařilo se spojit s databází. Vyplňte údaje ručně.',
+        };
+        this.cdr.detectChanges();
+      });
     }
   }
 
@@ -103,13 +151,25 @@ export class Tab2Page {
     const hid = this.authService.householdId();
     if (!hid || !this.name.trim() || !this.expirationDate) return;
 
+    const cleanName = this.name.trim();
+    const cleanEan = this.ean.trim();
+
+    if (cleanEan) {
+      this.openFoodService.cacheProduct({
+        ean: cleanEan,
+        name: cleanName,
+        imageUrl: this.imageUrl,
+        quantity: this.amount,
+      });
+    }
+
     const fridgeRef = collection(db, `households/${hid}/fridge`);
     await addDoc(fridgeRef, {
-      name: this.name.trim(),
+      name: cleanName,
       location: this.location,
       imageUrl: this.imageUrl || 'assets/placeholder.png',
       expirationDate: Timestamp.fromDate(new Date(this.expirationDate)),
-      ean: this.ean.trim(),
+      ean: cleanEan,
       amount: this.amount,
     });
 
@@ -121,14 +181,26 @@ export class Tab2Page {
     const hid = this.authService.householdId();
     if (!hid || !this.name.trim()) return;
 
+    const cleanName = this.name.trim();
+    const cleanEan = this.ean.trim();
+
+    if (cleanEan) {
+      this.openFoodService.cacheProduct({
+        ean: cleanEan,
+        name: cleanName,
+        imageUrl: this.imageUrl,
+        quantity: this.amount,
+      });
+    }
+
     const parsedQty = /^\d+$/.test(this.amount.trim())
       ? Number(this.amount.trim())
       : 1;
 
     await this.shoppingListService.addItem(hid, {
-      name: this.name.trim(),
+      name: cleanName,
       imageUrl: this.imageUrl || '',
-      ean: this.ean.trim(),
+      ean: cleanEan,
       quantity: parsedQty,
     });
 
@@ -142,5 +214,7 @@ export class Tab2Page {
     this.imageUrl = '';
     this.ean = '';
     this.amount = '1';
+    this.lookupStatus = null;
+    this.cdr.detectChanges();
   }
 }

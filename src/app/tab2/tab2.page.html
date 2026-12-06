@@ -18,10 +18,25 @@
   </ion-header>
 
   <!-- Tlačítko pro skenování čárového kódu -->
-  <ion-button expand="block" size="large" color="primary" (click)="scanBarcode()">
+  <ion-button expand="block" size="large" color="primary" [disabled]="isSearching" (click)="scanBarcode()">
     <ion-icon slot="start" name="barcode-outline"></ion-icon>
     Naskenovat čárový kód
   </ion-button>
+
+  <!-- Stav vyhledávání produktu -->
+  @if (isSearching) {
+    <div class="lookup-banner loading">
+      <ion-spinner name="crescent"></ion-spinner>
+      <span>Vyhledávám produkt podle čárového kódu...</span>
+    </div>
+  } @else if (lookupStatus) {
+    <div class="lookup-banner" [class]="lookupStatus.type">
+      <ion-icon
+        [name]="lookupStatus.type === 'success' ? 'checkmark-circle-outline' : 'alert-circle-outline'">
+      </ion-icon>
+      <span>{{ lookupStatus.message }}</span>
+    </div>
+  }
 
   <!-- Náhled obrázku produktu (pokud se načte z OpenFoodFacts) -->
   @if (imageUrl) {
@@ -79,17 +94,21 @@
         labelPlacement="stacked"
         placeholder="Naskenuj nebo opiš ručně"
         [(ngModel)]="ean"
-        (keyup.enter)="onBarcodeScanned(ean)">
+        (keyup.enter)="onBarcodeScanned()">
       </ion-input>
       <ion-button
         slot="end"
         fill="solid"
         color="primary"
-        [disabled]="!ean"
-        (click)="onBarcodeScanned(ean)"
+        [disabled]="!ean.trim() || isSearching"
+        (click)="onBarcodeScanned()"
         title="Vyhledat produkt podle EAN"
         class="square-action-btn">
-        <ion-icon slot="icon-only" name="search-outline"></ion-icon>
+        @if (isSearching) {
+          <ion-spinner name="crescent"></ion-spinner>
+        } @else {
+          <ion-icon slot="icon-only" name="search-outline"></ion-icon>
+        }
       </ion-button>
     </ion-item>
   </ion-list>
