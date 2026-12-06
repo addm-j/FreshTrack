@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 import { Injectable, inject, signal } from '@angular/core';
 import {
   Timestamp,
@@ -13,8 +12,8 @@ import {
 } from 'firebase/firestore';
 
 import { db } from '../firebase.client';
-
 import { ShoppingListService } from './shopping-list.service';
+import { NotificationService } from './notification.service'; // <-- PŘIDÁNO
 
 export interface FridgeItem {
   id?: string;
@@ -32,6 +31,7 @@ export interface FridgeItem {
 })
 export class FridgeService {
   private shoppingListService = inject(ShoppingListService);
+  private notificationService = inject(NotificationService); // <-- PŘIDÁNO
   items = signal<FridgeItem[]>([]);
 
   listenToFridge(householdId: string) {
@@ -54,21 +54,25 @@ export class FridgeService {
           amount: raw['amount'],
         };
       });
+
       this.items.set(data);
+      
+      // Automaticky přeplánuje notifikace při každé změně v lednici (přidání, úprava, smazání)
+      this.notificationService.syncExpirationNotifications(data); // <-- PŘIDÁNO
     });
   }
 
   async markAsOpened(householdId: string, itemId: string) {
-  const docRef = doc(db, `households/${householdId}/fridge/${itemId}`);
-  const snap = await getDoc(docRef);
+    const docRef = doc(db, `households/${householdId}/fridge/${itemId}`);
+    const snap = await getDoc(docRef);
 
-  if (snap.exists()) {
-    const isOpened = !!snap.data()['openedDate'];
-    await updateDoc(docRef, {
-      openedDate: isOpened ? null : Timestamp.now(),
-    });
+    if (snap.exists()) {
+      const isOpened = !!snap.data()['openedDate'];
+      await updateDoc(docRef, {
+        openedDate: isOpened ? null : Timestamp.now(),
+      });
+    }
   }
-}
 
   async addToShoppingList(householdId: string, item: FridgeItem) {
     await this.shoppingListService.addItem(householdId, {
